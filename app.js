@@ -55,56 +55,60 @@
       enterName: 'Введите название для сохранения',
       inspectionName: 'Название проверки',
       ok: 'OK',
+      hintsToggle: '? Пояснения к полям',
+      hintAria: 'Пояснение',
     },
     uz: {
-      appTitle: 'Lift tekshiruv nazorat varaqasi',
-      address: 'Manzil',
-      serialNumber: 'Lift seriya raqami',
-      inspectionDate: 'Tekshiruv sanasi',
-      inspectorName: 'Inspektor FIO',
-      elevatorInfo: 'Lift haqida maʼlumot',
-      search: 'Matn boʻyicha qidirish...',
-      all: 'Hammasi',
-      unchecked: 'Tekshirilmagan',
-      noncompliant: 'Nomuvofiq',
-      compliant: 'Muvofiq',
-      noncompliantShort: 'Nomuvofiq',
-      uncheckedShort: 'Teksh-gan',
-      selectAllCompliant: 'Hammasi muvofiq',
-      deselectAll: 'Bekor qilish',
-      comment: 'Izoh',
-      print: 'Chop etish',
-      history: 'Tarix',
-      save: 'Tekshiruvni saqlash',
-      newInspection: 'Yangi tekshiruv',
-      historyTitle: 'Tekshiruvlar tarixi',
-      close: 'Yopish',
-      load: 'Yuklash',
-      delete: "O'chirish",
-      emptyHistory: 'Tekshiruvlar tarixi boʻsh',
-      confirmNew: 'Yangi tekshiruvni boshlaysizmi? Joriy maʼlumotlar tarixga saqlanadi.',
-      confirmDelete: "Bu tekshiruvni tarixdan o'chirasizmi?",
-      yes: 'Ha',
-      no: "Yo'q",
-      cancel: 'Bekor qilish',
-      saved: 'Tekshiruv saqlandi',
-      loaded: 'Tekshiruv yuklandi',
-      deleted: "Tekshiruv o'chirildi",
-      readonlyMode: "Ko'rish rejimi (tarixiy yozuv)",
-      exitReadonly: 'Joriyga qaytish',
-      passRate: 'Muvofiqlik',
-      noResults: 'Hech narsa topilmadi',
-      items: 'bandlar',
-      section: 'Boʻlim',
-      printTitle: "Lift xavfsizligi tekshiruv dalolatnomasi",
-      printSummary: 'Natijalar xulosasi',
-      totalItems: 'Jami bandlar',
-      compliantItems: 'Muvofiq',
-      noncompliantItems: 'Nomuvofiq',
-      uncheckedItems: 'Tekshirilmagan',
-      enterName: 'Saqlash uchun nom kiriting',
-      inspectionName: 'Tekshiruv nomi',
+      appTitle: 'Лифтни текшириш чек-листи',
+      address: 'Манзил',
+      serialNumber: 'Лифт серия рақами',
+      inspectionDate: 'Текширув санаси',
+      inspectorName: 'Инспектор Ф.И.Ш.',
+      elevatorInfo: 'Лифт ҳақида маълумот',
+      search: 'Матн бўйича қидириш...',
+      all: 'Ҳаммаси',
+      unchecked: 'Текширилмаган',
+      noncompliant: 'Номувофиқликлар',
+      compliant: 'Мувофиқ',
+      noncompliantShort: 'Номувофиқ',
+      uncheckedShort: 'Текш. йўқ',
+      selectAllCompliant: 'Ҳаммаси мувофиқ',
+      deselectAll: 'Бекор қилиш',
+      comment: 'Изоҳ',
+      print: 'Чоп этиш',
+      history: 'Тарих',
+      save: 'Текширувни сақлаш',
+      newInspection: 'Янги текширув',
+      historyTitle: 'Текширувлар тарихи',
+      close: 'Ёпиш',
+      load: 'Юклаш',
+      delete: 'Ўчириш',
+      emptyHistory: 'Текширувлар тарихи бўш',
+      confirmNew: 'Янги текширувни бошлайсизми? Жорий маълумотлар тарихга сақланади.',
+      confirmDelete: 'Бу текширувни тарихдан ўчирасизми?',
+      yes: 'Ҳа',
+      no: 'Йўқ',
+      cancel: 'Бекор қилиш',
+      saved: 'Текширув сақланди',
+      loaded: 'Текширув юкланди',
+      deleted: 'Текширув ўчирилди',
+      readonlyMode: 'Кўриш режими (тарихий ёзув)',
+      exitReadonly: 'Жорийга қайтиш',
+      passRate: 'Мувофиқлик',
+      noResults: 'Ҳеч нарса топилмади',
+      items: 'бандлар',
+      section: 'Бўлим',
+      printTitle: 'Лифт хавфсизлигини текшириш далолатномаси',
+      printSummary: 'Натижалар хулосаси',
+      totalItems: 'Жами бандлар',
+      compliantItems: 'Мувофиқ',
+      noncompliantItems: 'Номувофиқ',
+      uncheckedItems: 'Текширилмаган',
+      enterName: 'Сақлаш учун номни киритинг',
+      inspectionName: 'Текширув номи',
       ok: 'OK',
+      hintsToggle: '? Майдонлар изоҳи',
+      hintAria: 'Изоҳ',
     },
     en: {
       appTitle: 'Elevator Safety Inspection Checklist',
@@ -155,6 +159,8 @@
       enterName: 'Enter a name for this inspection',
       inspectionName: 'Inspection name',
       ok: 'OK',
+      hintsToggle: '? Field help',
+      hintAria: 'Help',
     }
   };
 
@@ -209,6 +215,18 @@
   function t(key) {
     return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.ru[key] || key;
   }
+
+  // Checklist texts in Uzbek live in data_uz.js (CHECKLISTS_UZ), keyed by item / subsection number.
+  // Structure and numbering always come from data.js; if a translation is missing we fall back to Russian.
+  function uzFor(id) {
+    if (state.lang !== 'uz' || typeof CHECKLISTS_UZ === 'undefined') return null;
+    return CHECKLISTS_UZ[id] || null;
+  }
+  function itemText(it) { var u = uzFor(state.activeChecklist); return (u && u.items[it.num]) || it.text; }
+  function subTitle(sub) { var u = uzFor(state.activeChecklist); return (u && u.subs[sub.num]) || sub.title; }
+  function secTitle(num) { var u = uzFor(state.activeChecklist); return (u && u.sectionTitles[num]) || SECTION_TITLES[num]; }
+  function clName(cl) { var u = uzFor(cl.id); return (u && u.name) || cl.name; }
+  function applyLang() { document.documentElement.lang = state.lang === 'uz' ? 'uz' : 'ru'; }
 
   function escapeHtml(str) {
     if (!str) return '';
@@ -293,7 +311,7 @@
     if (state.filter === 'noncompliant' && s !== 'noncompliant') return false;
     if (state.searchQuery) {
       var q = state.searchQuery.toLowerCase();
-      if (item.text.toLowerCase().indexOf(q) === -1 && item.num.toLowerCase().indexOf(q) === -1) return false;
+      if (itemText(item).toLowerCase().indexOf(q) === -1 && item.num.toLowerCase().indexOf(q) === -1) return false;
     }
     return true;
   }
@@ -323,7 +341,7 @@
       section.subsections.forEach(function (ss) { items = items.concat(ss.items); });
       var ss = getStats(items);
       tabsHtml += '<button class="section-tab" data-section="' + section.num + '">' +
-        '<span>' + section.num + '. ' + escapeHtml(SECTION_TITLES[section.num].split(' ')[0]) + '</span>' +
+        '<span>' + section.num + '. ' + escapeHtml(secTitle(section.num).split(' ')[0]) + '</span>' +
         '<span class="tab-progress">' + ss.compliant + '/' + ss.total + '</span></button>';
     });
 
@@ -331,7 +349,7 @@
     if (typeof CHECKLISTS !== 'undefined' && CHECKLISTS.length > 1) {
       CHECKLISTS.forEach(function (cl) {
         clSwitchHtml += '<button class="cl-switch-btn' + (cl.id === state.activeChecklist ? ' active' : '') +
-          '" data-checklist="' + cl.id + '" title="' + escapeHtml(cl.name) + '">' + escapeHtml(cl.name) + '</button>';
+          '" data-checklist="' + cl.id + '" title="' + escapeHtml(clName(cl)) + '">' + escapeHtml(clName(cl)) + '</button>';
       });
       clSwitchHtml = '<div class="checklist-switcher">' + clSwitchHtml + '</div>';
     }
@@ -340,6 +358,8 @@
       '<div class="header-top">' +
         '<div class="app-title">' + t('appTitle') + '</div>' +
         '<div class="header-actions">' +
+          '<select id="lang-select" aria-label="Language"><option value="ru"' + (state.lang === 'ru' ? ' selected' : '') + '>RU</option>' +
+          '<option value="uz"' + (state.lang === 'uz' ? ' selected' : '') + '>UZ</option></select>' +
           '<button id="btn-save" class="btn-success">' + t('save') + '</button>' +
           '<button id="btn-history">' + t('history') + '</button>' +
           '<button id="btn-new">' + t('newInspection') + '</button>' +
@@ -375,7 +395,7 @@
     var sc = status === 'compliant' ? ' status-compliant' : status === 'noncompliant' ? ' status-noncompliant' : '';
     var printLabel = status === 'compliant' ? t('compliant') : status === 'noncompliant' ? t('noncompliantShort') : '';
     var printClass = status === 'compliant' ? ' compliant' : status === 'noncompliant' ? ' noncompliant' : '';
-    var textHtml = state.searchQuery ? highlightText(item.text, state.searchQuery) : escapeHtml(item.text);
+    var textHtml = state.searchQuery ? highlightText(itemText(item), state.searchQuery) : escapeHtml(itemText(item));
     var ro = state.readonlyMode;
 
     var html = '<div class="check-item' + sc + '" data-item="' + key + '">' +
@@ -419,7 +439,7 @@
         '<div class="subsection-header-left">' +
           '<span class="subsection-color-dot ' + sub.color + '"></span>' +
           '<span class="subsection-num">' + sub.num + '</span>' +
-          '<span class="subsection-title">' + escapeHtml(sub.title) + '</span>' +
+          '<span class="subsection-title">' + escapeHtml(subTitle(sub)) + '</span>' +
         '</div>' +
         '<div class="subsection-header-right">' +
           '<span class="subsection-progress">' + stats.compliant + '/' + stats.total + '</span>' +
@@ -453,7 +473,7 @@
 
     var html = '<div class="section-block' + (isCollapsed ? ' collapsed' : '') + '" id="section-' + section.num + '">' +
       '<div class="section-header" data-section-toggle="' + section.num + '">' +
-        '<h2><span class="section-num">' + section.num + '</span>' + escapeHtml(SECTION_TITLES[section.num]) + '</h2>' +
+        '<h2><span class="section-num">' + section.num + '</span>' + escapeHtml(secTitle(section.num)) + '</h2>' +
         '<div class="section-header-right">' +
           '<span class="section-progress">' + stats.compliant + '/' + stats.total + ' (' + pct + '%) | ' + stats.noncompliant + ' ' + t('noncompliantShort') + '</span>' +
           (!state.readonlyMode ? '<button class="btn-select-all btn-select-all-section" data-select-all-section="' + section.num + '">' + secBtnLbl + '</button>' : '') +
@@ -516,6 +536,48 @@
     ]}
   ];
 
+  // Uzbek (Cyrillic) captions for the report form. Stored values are language-independent
+  // (liftType keeps its Russian value so saved inspections stay valid), only captions change.
+  var INFO_UZ = {
+    groups: [
+      'ЛИФТНИ ТЕХНИК КЎРИКДАН ЎТКАЗИШ ҲИСОБОТИ',
+      'ЛИФТ ҲАҚИДА МАЪЛУМОТ',
+      'БИНО (ИНШООТ) ЭГАСИ ҲАҚИДА МАЪЛУМОТ',
+      'ТЕХНИК ХИЗМАТ КЎРСАТУВЧИ ТАШКИЛОТ ҲАҚИДА МАЪЛУМОТ',
+      'ТАЪМИНОТЧИ ВА ТЕХНИК ХИЗМАТ БИЛАН БОҒЛИҚ ҲУЖЖАТЛАР'
+    ],
+    fields: {
+      responsibleBody: ['Масъул орган номи', 'Лифт учун масъул орган. Рўйхатдан ўтказиш ҳужжатларида кўрсатилгандек ёзинг.'],
+      liftId: ['Лифтнинг идентификация рақами', 'Лифтнинг идентификация рақами (ҳужжатлардан ёки табличкадан).'],
+      reportNo: ['№ ҳисобот / такрорий ҳисобот №', 'Ушбу ҳисоботнинг рақами. Кўрик такрорий бўлса, такрорий ҳисобот рақамини кўрсатинг.'],
+      inspectionDate: ['Техник кўрик санаси', 'Кўрик ўтказилаётган сана. Одатда бугунги сана қўйилади.'],
+      inspectorName: ['Инспектор', 'Кўрикни ўтказаётган шахснинг Ф.И.Ш.'],
+      regNumber: ['Рўйхатдан ўтказиш рақами', 'Лифтнинг рўйхатдан ўтказиш ҳужжатларидаги рақами.'],
+      regDate: ['Рўйхатдан ўтказилган сана', 'Лифт рўйхатдан ўтказилган сана.'],
+      conformityMark: ['Миллий мувофиқлик белгиси', 'Ҳужжатларда кўрсатилган лифтнинг мувофиқлик белгиси.'],
+      standards: ['Стандарт / стандартлар', 'Лифт ишлаб чиқарилган ва текширилаётган стандарт ёки стандартлар.'],
+      liftType: ['Лифт тури', 'Лифт юритмасининг турини танланг. Қайта босилса, танлов бекор бўлади.'],
+      serialNumber: ['Лифт серия рақами', 'Лифт табличкасидаги заводда берилган (серия) рақами.'],
+      capacity: ['Номинал юк кўтарувчанлиги (кг)', 'Табличкадаги номинал юк кўтарувчанлик, килограммда.'],
+      speed: ['Лифтнинг номинал ҳаракат тезлиги (м/с)', 'Табличкадаги номинал тезлик, секундига метрда.'],
+      address: ['Объект манзили', 'Лифт ўрнатилган бино ёки иншоотнинг манзили.'],
+      ownerAddress: ['Манзил', 'Бино (иншоот) эгасининг манзили.'],
+      ownerPhone: ['Телефон рақами', 'Бино эгасининг алоқа телефони.'],
+      orgAddress: ['Манзил', 'Лифтга хизмат кўрсатувчи ташкилотнинг манзили.'],
+      orgPhone: ['Телефон рақами', 'Хизмат кўрсатувчи ташкилотнинг алоқа телефони.'],
+      orgStaff: ['Ташкилот ходимлари', 'Ушбу лифтга хизмат кўрсатувчи ходимларнинг Ф.И.Ш. ва лавозимлари.'],
+      orgFunction: ['Бажариладиган вазифа', 'Ташкилот айнан нима қилади: техник хизмат кўрсатиш, таъмирлаш ва ҳ.к.'],
+      declaration: ['Декларация', 'Лифтга берилган (мувофиқлик) декларациясининг рақами ва санаси.'],
+      contract: ['Шартнома санаси ва амал қилиш муддати', 'Техник хизмат кўрсатиш шартномаси қачон тузилган ва қайси санагача амал қилади.'],
+      conformityMarkNo: ['Мувофиқлик белгиси рақами', 'Ҳужжатлардаги мувофиқлик белгисининг рақами.']
+    },
+    options: { liftType: ['Электр', 'Гидравлик'] }
+  };
+  function gTitle(g, gi) { return (state.lang === 'uz' && INFO_UZ.groups[gi]) || g.title; }
+  function fLabel(f) { var u = state.lang === 'uz' && INFO_UZ.fields[f.k]; return u ? u[0] : f.label; }
+  function fHint(f) { var u = state.lang === 'uz' && INFO_UZ.fields[f.k]; return u ? u[1] : f.hint; }
+  function optLabel(f, i, o) { var u = state.lang === 'uz' && INFO_UZ.options[f.k]; return (u && u[i]) || o; }
+
   function infoVal(k) { return (state.elevatorInfo && state.elevatorInfo[k]) || ''; }
 
   function infoFilledCount() {
@@ -527,8 +589,8 @@
   function buildInfoField(f, ro) {
     var v = infoVal(f.k), id = 'info-' + f.k, ctl;
     if (f.type === 'choice') {
-      ctl = '<div class="seg" role="group">' + f.options.map(function (o) {
-        return '<button type="button" class="seg-btn' + (v === o ? ' on' : '') + '" data-info-choice="' + f.k + '" data-value="' + escapeHtml(o) + '"' + (state.readonlyMode ? ' disabled' : '') + '>' + escapeHtml(o) + '</button>';
+      ctl = '<div class="seg" role="group">' + f.options.map(function (o, oi) {
+        return '<button type="button" class="seg-btn' + (v === o ? ' on' : '') + '" data-info-choice="' + f.k + '" data-value="' + escapeHtml(o) + '"' + (state.readonlyMode ? ' disabled' : '') + '>' + escapeHtml(optLabel(f, oi, o)) + '</button>';
       }).join('') + '</div>';
     } else {
       var type = f.type === 'date' ? 'date' : (f.type === 'tel' ? 'tel' : 'text');
@@ -536,15 +598,15 @@
       ctl = '<input type="' + type + '"' + mode + ' id="' + id + '" data-info="' + f.k + '" value="' + escapeHtml(v) + '" autocomplete="off"' + ro + '>';
     }
     return '<div class="field-group' + (f.wide ? ' wide' : '') + '">' +
-      '<div class="field-label"><label for="' + id + '">' + f.label + '</label>' +
-      '<button type="button" class="hint-btn" data-info-hint aria-label="Пояснение">?</button></div>' +
-      ctl + '<div class="field-hint">' + f.hint + '</div></div>';
+      '<div class="field-label"><label for="' + id + '">' + fLabel(f) + '</label>' +
+      '<button type="button" class="hint-btn" data-info-hint aria-label="' + t('hintAria') + '">?</button></div>' +
+      ctl + '<div class="field-hint">' + fHint(f) + '</div></div>';
   }
 
   function buildElevatorInfoHtml() {
     var ro = state.readonlyMode ? ' readonly' : '';
-    var groups = INFO_GROUPS.map(function (g) {
-      return '<div class="info-group"><div class="info-group-title">' + g.title + '</div>' +
+    var groups = INFO_GROUPS.map(function (g, gi) {
+      return '<div class="info-group"><div class="info-group-title">' + gTitle(g, gi) + '</div>' +
         '<div class="info-grid">' + g.fields.map(function (f) { return buildInfoField(f, ro); }).join('') + '</div></div>';
     }).join('');
     return '<div class="elevator-info' + (state.elevatorInfoCollapsed ? ' collapsed' : '') + (state.showHints ? ' show-hints' : '') + '" id="elevator-info">' +
@@ -552,7 +614,7 @@
         '<h2>' + t('elevatorInfo') + '</h2><span class="info-count" id="info-count">' + infoFilledCount() + '</span><span class="elevator-info-toggle">&#9660;</span>' +
       '</div>' +
       '<div class="elevator-info-fields">' +
-        '<div class="info-tools"><button type="button" id="info-hints-toggle" class="info-hints-btn' + (state.showHints ? ' on' : '') + '">? Пояснения к полям</button></div>' +
+        '<div class="info-tools"><button type="button" id="info-hints-toggle" class="info-hints-btn' + (state.showHints ? ' on' : '') + '">' + t('hintsToggle') + '</button></div>' +
         groups +
       '</div></div>';
   }
@@ -561,15 +623,15 @@
     var h = '<table class="print-form">';
     INFO_GROUPS.forEach(function (g, gi) {
       if (gi === 0) {
-        h += '<tr class="pf-title"><td colspan="' + g.fields.length + '">' + g.title + '</td></tr><tr class="pf-lab">';
-        g.fields.forEach(function (f) { h += '<td>' + f.label + '</td>'; });
+        h += '<tr class="pf-title"><td colspan="' + g.fields.length + '">' + gTitle(g, gi) + '</td></tr><tr class="pf-lab">';
+        g.fields.forEach(function (f) { h += '<td>' + fLabel(f) + '</td>'; });
         h += '</tr><tr class="pf-val">';
         g.fields.forEach(function (f) { h += '<td>' + (escapeHtml(infoVal(f.k)) || '&nbsp;') + '</td>'; });
         h += '</tr>';
       } else {
-        h += '<tr class="pf-title"><td colspan="' + INFO_GROUPS[0].fields.length + '">' + g.title + '</td></tr>';
+        h += '<tr class="pf-title"><td colspan="' + INFO_GROUPS[0].fields.length + '">' + gTitle(g, gi) + '</td></tr>';
         g.fields.forEach(function (f) {
-          h += '<tr><td class="pf-l" colspan="2">' + f.label + '</td><td colspan="' + (INFO_GROUPS[0].fields.length - 2) + '">' + (escapeHtml(infoVal(f.k)) || '&nbsp;') + '</td></tr>';
+          h += '<tr><td class="pf-l" colspan="2">' + fLabel(f) + '</td><td colspan="' + (INFO_GROUPS[0].fields.length - 2) + '">' + (escapeHtml(infoVal(f.k)) || '&nbsp;') + '</td></tr>';
         });
       }
     });
@@ -585,7 +647,7 @@
   function buildPrintAndBannerHtml() {
     var activeName = '';
     if (typeof CHECKLISTS !== 'undefined') {
-      for (var k = 0; k < CHECKLISTS.length; k++) { if (CHECKLISTS[k].id === state.activeChecklist) { activeName = CHECKLISTS[k].name; break; } }
+      for (var k = 0; k < CHECKLISTS.length; k++) { if (CHECKLISTS[k].id === state.activeChecklist) { activeName = clName(CHECKLISTS[k]); break; } }
     }
     // Per-section statistics rows
     var rows = '';
@@ -595,7 +657,7 @@
       sec.subsections.forEach(function (ss) { its = its.concat(ss.items); });
       var st = getStats(its);
       var p = st.total > 0 ? Math.round((st.compliant / st.total) * 100) : 0;
-      rows += '<tr><td class="ps-name">' + sec.num + '. ' + escapeHtml(SECTION_TITLES[sec.num]) + '</td>' +
+      rows += '<tr><td class="ps-name">' + sec.num + '. ' + escapeHtml(secTitle(sec.num)) + '</td>' +
         '<td>' + st.total + '</td>' +
         '<td class="ps-c">' + st.compliant + '</td>' +
         '<td class="ps-nc">' + st.noncompliant + '</td>' +
@@ -988,9 +1050,11 @@
     // Language change
     app.addEventListener('change', function (e) {
       if (e.target.id === 'lang-select') {
-        state.lang = e.target.value;
+        state.lang = e.target.value === 'uz' ? 'uz' : 'ru';
+        applyLang();
         scheduleSave();
         render();
+        refreshUiPanel();
       }
     });
   }
@@ -1132,7 +1196,7 @@
   var uiPrefs = { scale: 1, stickyHeader: true };
   var UI_TXT = {
     ru: { title: 'Размер интерфейса', reset: 'Сброс', pinOff: 'Шапка не закреплена', pinOn: 'Шапка закреплена' },
-    uz: { title: 'Interfeys o\u2018lchami', reset: 'Qayta', pinOff: 'Sarlavha mahkamlanmagan', pinOn: 'Sarlavha mahkamlangan' },
+    uz: { title: 'Интерфейс ўлчами', reset: 'Қайта', pinOff: 'Сарлавҳа маҳкамланмаган', pinOn: 'Сарлавҳа маҳкамланган' },
     en: { title: 'Interface size', reset: 'Reset', pinOff: 'Header not pinned', pinOn: 'Header pinned' }
   };
   function uiT(k) { return (UI_TXT[state.lang] || UI_TXT.ru)[k]; }
@@ -1239,7 +1303,9 @@
   // ===================== INIT =====================
   function init() {
     loadState();
-    state.lang = 'ru'; // language switching removed: always Russian
+    if (state.lang !== 'ru' && state.lang !== 'uz') state.lang = 'ru';
+    if (state.lang === 'uz' && typeof CHECKLISTS_UZ === 'undefined') state.lang = 'ru';
+    applyLang();
     setActiveChecklist(state.activeChecklist || 'drive');
     if (!state.elevatorInfo.inspectionDate) {
       state.elevatorInfo.inspectionDate = new Date().toISOString().split('T')[0];
