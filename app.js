@@ -1,307 +1,185 @@
-// Elevator Safety Inspection Checklist - Application Logic
-// Pure JS, no dependencies
+// Elevator inspection checklist — application logic (pure JS, no dependencies).
+// Data comes from data.js: APP_CONFIG + CHECKLISTS (two departments: dastlabki / davriy).
 
 (function () {
   'use strict';
 
-  // ===================== i18n =====================
-  const TRANSLATIONS = {
-    ru: {
-      appTitle: 'Чек-лист проверки лифта',
-      address: 'Адрес',
-      serialNumber: 'Серийный номер лифта',
-      inspectionDate: 'Дата проверки',
-      inspectorName: 'ФИО инспектора',
-      elevatorInfo: 'Информация о лифте',
-      search: 'Поиск по тексту...',
-      all: 'Все',
-      unchecked: 'Непроверенные',
-      noncompliant: 'Несоответствия',
-      compliant: 'Соотв.',
-      noncompliantShort: 'Несоотв.',
-      uncheckedShort: 'Не пров.',
-      selectAllCompliant: 'Все соотв.',
-      deselectAll: 'Сбросить все',
-      comment: 'Комментарий',
-      print: 'Печать',
-      history: 'История',
-      save: 'Сохранить проверку',
-      newInspection: 'Новая проверка',
-      historyTitle: 'История проверок',
-      close: 'Закрыть',
-      load: 'Загрузить',
-      delete: 'Удалить',
-      emptyHistory: 'История проверок пуста',
-      confirmNew: 'Начать новую проверку? Текущие данные будут сохранены в историю.',
-      confirmDelete: 'Удалить эту проверку из истории?',
-      yes: 'Да',
-      no: 'Нет',
-      cancel: 'Отмена',
-      saved: 'Проверка сохранена',
-      loaded: 'Проверка загружена',
-      deleted: 'Проверка удалена',
-      readonlyMode: 'Режим просмотра (историческая запись)',
-      exitReadonly: 'Вернуться к текущей',
-      passRate: 'Соответствие',
-      noResults: 'Ничего не найдено',
-      items: 'пунктов',
-      section: 'Раздел',
-      printTitle: 'Акт проверки безопасности лифта',
-      printSummary: 'Сводка результатов',
-      totalItems: 'Всего пунктов',
-      compliantItems: 'Соответствует',
-      noncompliantItems: 'Не соответствует',
-      uncheckedItems: 'Не проверено',
-      enterName: 'Введите название для сохранения',
-      inspectionName: 'Название проверки',
-      ok: 'OK',
-      hintsToggle: '? Пояснения к полям',
-      hintAria: 'Пояснение',
-    },
-    uz: {
-      appTitle: 'Лифтни текшириш чек-листи',
-      address: 'Манзил',
-      serialNumber: 'Лифт серия рақами',
-      inspectionDate: 'Текширув санаси',
-      inspectorName: 'Инспектор Ф.И.Ш.',
-      elevatorInfo: 'Лифт ҳақида маълумот',
-      search: 'Матн бўйича қидириш...',
-      all: 'Ҳаммаси',
-      unchecked: 'Текширилмаган',
-      noncompliant: 'Номувофиқликлар',
-      compliant: 'Мувофиқ',
-      noncompliantShort: 'Номувофиқ',
-      uncheckedShort: 'Текш. йўқ',
-      selectAllCompliant: 'Ҳаммаси мувофиқ',
-      deselectAll: 'Бекор қилиш',
-      comment: 'Изоҳ',
-      print: 'Чоп этиш',
-      history: 'Тарих',
-      save: 'Текширувни сақлаш',
-      newInspection: 'Янги текширув',
-      historyTitle: 'Текширувлар тарихи',
-      close: 'Ёпиш',
-      load: 'Юклаш',
-      delete: 'Ўчириш',
-      emptyHistory: 'Текширувлар тарихи бўш',
-      confirmNew: 'Янги текширувни бошлайсизми? Жорий маълумотлар тарихга сақланади.',
-      confirmDelete: 'Бу текширувни тарихдан ўчирасизми?',
-      yes: 'Ҳа',
-      no: 'Йўқ',
-      cancel: 'Бекор қилиш',
-      saved: 'Текширув сақланди',
-      loaded: 'Текширув юкланди',
-      deleted: 'Текширув ўчирилди',
-      readonlyMode: 'Кўриш режими (тарихий ёзув)',
-      exitReadonly: 'Жорийга қайтиш',
-      passRate: 'Мувофиқлик',
-      noResults: 'Ҳеч нарса топилмади',
-      items: 'бандлар',
-      section: 'Бўлим',
-      printTitle: 'Лифт хавфсизлигини текшириш далолатномаси',
-      printSummary: 'Натижалар хулосаси',
-      totalItems: 'Жами бандлар',
-      compliantItems: 'Мувофиқ',
-      noncompliantItems: 'Номувофиқ',
-      uncheckedItems: 'Текширилмаган',
-      enterName: 'Сақлаш учун номни киритинг',
-      inspectionName: 'Текширув номи',
-      ok: 'OK',
-      hintsToggle: '? Майдонлар изоҳи',
-      hintAria: 'Изоҳ',
-    },
-    en: {
-      appTitle: 'Elevator Safety Inspection Checklist',
-      address: 'Address',
-      serialNumber: 'Elevator Serial Number',
-      inspectionDate: 'Inspection Date',
-      inspectorName: 'Inspector Name',
-      elevatorInfo: 'Elevator Information',
-      search: 'Search items...',
-      all: 'All',
-      unchecked: 'Unchecked',
-      noncompliant: 'Non-compliant',
-      compliant: 'Pass',
-      noncompliantShort: 'Fail',
-      uncheckedShort: 'Unckd.',
-      selectAllCompliant: 'All compliant',
-      deselectAll: 'Clear all',
-      comment: 'Comment',
-      print: 'Print',
-      history: 'History',
-      save: 'Save inspection',
-      newInspection: 'New inspection',
-      historyTitle: 'Inspection History',
-      close: 'Close',
-      load: 'Load',
-      delete: 'Delete',
-      emptyHistory: 'No inspections saved yet',
-      confirmNew: 'Start a new inspection? Current data will be saved to history.',
-      confirmDelete: 'Delete this inspection from history?',
-      yes: 'Yes',
-      no: 'No',
-      cancel: 'Cancel',
-      saved: 'Inspection saved',
-      loaded: 'Inspection loaded',
-      deleted: 'Inspection deleted',
-      readonlyMode: 'View mode (historical record)',
-      exitReadonly: 'Back to current',
-      passRate: 'Compliance',
-      noResults: 'No results found',
-      items: 'items',
-      section: 'Section',
-      printTitle: 'Elevator Safety Inspection Report',
-      printSummary: 'Results Summary',
-      totalItems: 'Total items',
-      compliantItems: 'Compliant',
-      noncompliantItems: 'Non-compliant',
-      uncheckedItems: 'Unchecked',
-      enterName: 'Enter a name for this inspection',
-      inspectionName: 'Inspection name',
-      ok: 'OK',
-      hintsToggle: '? Field help',
-      hintAria: 'Help',
-    }
+  // ===================== TEXTS (Uzbek, Cyrillic) =====================
+  const TXT = {
+    appTitle: 'чек-лист',
+    elevatorInfo: 'Лифт ҳақида маълумот',
+    search: 'Матн, банд ёки норматив бўйича қидириш...',
+    all: 'Ҳаммаси',
+    unchecked: 'Текширилмаган',
+    noncompliant: 'Мос келмайди',
+    compliant: 'Мос келади',
+    na: 'Татбиқ этилмайди',
+    compliantShort: 'Мос',
+    noncompliantShort: 'Мос эмас',
+    naShort: 'Қўлл. эмас',
+    uncheckedShort: 'Текш. йўқ',
+    markRest: 'Қолганини «мос»',
+    clearAll: 'Тозалаш',
+    comment: 'Изоҳ (нима аниқланди)',
+    details: 'Батафсил',
+    print: 'Чоп этиш',
+    history: 'Тарих',
+    save: 'Сақлаш',
+    newInspection: 'Янги текширув',
+    historyTitle: 'Текширувлар тарихи',
+    load: 'Очиш',
+    delete: 'Ўчириш',
+    emptyHistory: 'Текширувлар тарихи бўш',
+    confirmNew: 'Янги текширувни бошлайсизми? Жорий маълумотлар тарихга сақланади.',
+    confirmDelete: 'Бу текширувни тарихдан ўчирасизми?',
+    yes: 'Ҳа',
+    no: 'Йўқ',
+    cancel: 'Бекор қилиш',
+    saved: 'Текширув сақланди',
+    loaded: 'Текширув очилди',
+    deleted: 'Текширув ўчирилди',
+    readonlyMode: 'Кўриш режими (тарихдаги ёзув)',
+    exitReadonly: 'Жорийга қайтиш',
+    passRate: 'Мувофиқлик',
+    noResults: 'Ҳеч нарса топилмади',
+    stage: 'Босқич',
+    object: 'объект',
+    printTitle: 'Лифтни техник кўрикдан ўтказиш далолатномаси',
+    printSummary: 'Натижалар хулосаси',
+    totalItems: 'Жами бандлар',
+    enterName: 'Сақлаш учун номни киритинг',
+    inspectionName: 'Текширув номи',
+    ok: 'OK',
+    hintsToggle: '? Майдонлар изоҳи',
+    hintAria: 'Изоҳ',
+    band: 'Банд',
+    src: 'Талаб манбаи',
+    norm: 'Ўзбекистонда амалдаги норматив ҳужжат банди',
+    method: 'Текшириш усули',
+    tools: 'Ўлчаш воситалари',
+    notes: 'Изоҳлар',
+    workList: 'Ишлар рўйхати (текширилиши лозим бўлган талаб)',
+    printSign: 'Инспектор: ______________ /__________/            ИО раҳбари: ______________ /__________/',
+    legend: 'Нуқсон тоифаси:',
+    sevBlue: 'енгил нуқсон',
+    sevYellow: 'нуқсон',
+    sevRed: 'хавфли',
+    sevBlueFull: 'Кўк — енгил нуқсон (ВМҚ №431, 83-банд: кўк ёрлиқ «қисман носоз»)',
+    sevYellowFull: 'Сариқ — нуқсон (ВМҚ №431, 78-банд: сариқ ёрлиқ «носоз», 30 кун ичида бартараф этилади)',
+    sevRedFull: 'Қизил — хавфли нуқсон (ВМҚ №431, 75-банд: қизил ёрлиқ «хавфли», фойдаланиш тақиқланади)',
+    sevNone: 'Рангсиз — банд FR.004 да йўқ'
   };
+  function t(k) { return TXT[k] || k; }
+
+  const CFG = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : { liftName: 'Лифт', storagePrefix: 'checklist' };
+  const STORAGE_KEY = CFG.storagePrefix + '_state';
+  const HISTORY_KEY = CFG.storagePrefix + '_history';
+  const UI_KEY = CFG.storagePrefix + '_ui';
 
   // ===================== STATE =====================
   let state = {
-    lang: 'ru',
-    activeChecklist: 'drive',
+    activeChecklist: CHECKLISTS[0].id,
     filter: 'all',
     searchQuery: '',
     scrollPosition: 0,
     readonlyMode: false,
-    elevatorInfo: {
-      address: '',
-      serialNumber: '',
-      inspectionDate: '',
-      inspectorName: ''
-    },
+    elevatorInfo: {},
     itemStatuses: {},
     itemComments: {},
     commentVisible: {},
+    detailsVisible: {},
     collapsedSections: {},
     collapsedSubsections: {},
-    elevatorInfoCollapsed: false
+    elevatorInfoCollapsed: false,
+    showHints: false
   };
-
   let confirmCallback = null;
-  const STORAGE_KEY = 'elevator_checklist_state';
-  const HISTORY_KEY = 'elevator_checklist_history';
 
   // ===================== ACTIVE CHECKLIST =====================
-  // data.js exposes global CHECKLISTS = [{id,name,short,sectionTitles,data}, ...]
-  let CHECKLIST_DATA = [];
-  let SECTION_TITLES = {};
+  let ACTIVE = null;        // current checklist object
+  let CHECKLIST_DATA = [];  // its stages
 
-  function setActiveChecklist(id) {
-    var cl = null;
-    for (var i = 0; i < CHECKLISTS.length; i++) { if (CHECKLISTS[i].id === id) { cl = CHECKLISTS[i]; break; } }
-    if (!cl) cl = CHECKLISTS[0];
-    state.activeChecklist = cl.id;
-    CHECKLIST_DATA = cl.data;
-    SECTION_TITLES = cl.sectionTitles;
-    // Namespace item keys per checklist so progress/comments never collide between checklists
-    CHECKLIST_DATA.forEach(function (sec) {
+  function findChecklist(id) {
+    for (var i = 0; i < CHECKLISTS.length; i++) if (CHECKLISTS[i].id === id) return CHECKLISTS[i];
+    return null;
+  }
+
+  // Give every stage/object/item a key namespaced by checklist, so both departments keep separate progress.
+  CHECKLISTS.forEach(function (cl) {
+    cl.data.forEach(function (sec) {
+      sec.key = cl.id + ':' + sec.num;
       sec.subsections.forEach(function (ss) {
+        ss.key = sec.key + ':' + ss.num;
         ss.items.forEach(function (it) { it.key = cl.id + ':' + it.num; });
       });
     });
+  });
+
+  function setActiveChecklist(id) {
+    ACTIVE = findChecklist(id) || CHECKLISTS[0];
+    state.activeChecklist = ACTIVE.id;
+    CHECKLIST_DATA = ACTIVE.data;
     _allItems = null;
+    CHECKLIST_DATA.forEach(function (section) {
+      section.subsections.forEach(function (sub) {
+        if (state.collapsedSubsections[sub.key] === undefined) state.collapsedSubsections[sub.key] = true;
+      });
+    });
   }
 
   // ===================== HELPERS =====================
-  function t(key) {
-    return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.ru[key] || key;
-  }
-
-  // Checklist texts in Uzbek live in data_uz.js (CHECKLISTS_UZ), keyed by item / subsection number.
-  // Structure and numbering always come from data.js; if a translation is missing we fall back to Russian.
-  function uzFor(id) {
-    if (state.lang !== 'uz' || typeof CHECKLISTS_UZ === 'undefined') return null;
-    return CHECKLISTS_UZ[id] || null;
-  }
-  function itemText(it) { var u = uzFor(state.activeChecklist); return (u && u.items[it.num]) || it.text; }
-  function subTitle(sub) { var u = uzFor(state.activeChecklist); return (u && u.subs[sub.num]) || sub.title; }
-  function secTitle(num) { var u = uzFor(state.activeChecklist); return (u && u.sectionTitles[num]) || SECTION_TITLES[num]; }
-  function clName(cl) { var u = uzFor(cl.id); return (u && u.name) || cl.name; }
-  function applyLang() { document.documentElement.lang = state.lang === 'uz' ? 'uz' : 'ru'; }
-
   function escapeHtml(str) {
     if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function nl2br(s) { return escapeHtml(s).replace(/\n/g, '<br>'); }
 
   function highlightText(text, query) {
     if (!query) return escapeHtml(text);
     const escaped = escapeHtml(text);
-    const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const q = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return escaped.replace(new RegExp('(' + q + ')', 'gi'), '<mark>$1</mark>');
   }
 
   // ===================== PERSISTENCE =====================
   let saveTimer = null;
-
   function saveState() {
     if (state.readonlyMode) return;
     state.scrollPosition = window.scrollY;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) { /* quota exceeded */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* quota */ }
   }
-
-  function scheduleSave() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveState, 2000);
-  }
-
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 1500); }
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        state = Object.assign(state, parsed);
-        state.readonlyMode = false;
-      }
+      if (saved) { state = Object.assign(state, JSON.parse(saved)); state.readonlyMode = false; }
     } catch (e) { /* corrupt */ }
+    ['elevatorInfo', 'itemStatuses', 'itemComments', 'commentVisible', 'detailsVisible', 'collapsedSections', 'collapsedSubsections']
+      .forEach(function (k) { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
   }
-
-  function getHistory() {
-    try {
-      return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-    } catch (e) { return []; }
-  }
-
-  function setHistory(h) {
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch (e) { /* */ }
-  }
+  function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; } }
+  function setHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch (e) { /* */ } }
 
   // ===================== STATS =====================
-  function getStats(items) {
-    let c = 0, nc = 0;
+  function getStats(items, statuses) {
+    statuses = statuses || state.itemStatuses;
+    let c = 0, nc = 0, na = 0;
     for (let i = 0; i < items.length; i++) {
-      const s = state.itemStatuses[items[i].key];
-      if (s === 'compliant') c++;
-      else if (s === 'noncompliant') nc++;
+      const s = statuses[items[i].key];
+      if (s === 'compliant') c++; else if (s === 'noncompliant') nc++; else if (s === 'na') na++;
     }
-    return { compliant: c, noncompliant: nc, unchecked: items.length - c - nc, total: items.length };
+    const applicable = items.length - na;
+    return { compliant: c, noncompliant: nc, na: na, unchecked: items.length - c - nc - na, total: items.length,
+      done: c + nc + na, pct: applicable > 0 ? Math.round(c / applicable * 100) : 0 };
   }
-
-  // Cache all items list
+  function itemsOf(cl) {
+    var out = [];
+    cl.data.forEach(function (s) { s.subsections.forEach(function (ss) { for (var i = 0; i < ss.items.length; i++) out.push(ss.items[i]); }); });
+    return out;
+  }
+  function sectionItems(sec) { var out = []; sec.subsections.forEach(function (ss) { out = out.concat(ss.items); }); return out; }
   let _allItems = null;
-  function getAllItems() {
-    if (!_allItems) {
-      _allItems = [];
-      CHECKLIST_DATA.forEach(function (s) {
-        s.subsections.forEach(function (ss) {
-          for (let i = 0; i < ss.items.length; i++) _allItems.push(ss.items[i]);
-        });
-      });
-    }
-    return _allItems;
-  }
-
+  function getAllItems() { if (!_allItems) _allItems = itemsOf(ACTIVE); return _allItems; }
   function getOverallStats() { return getStats(getAllItems()); }
 
   // ===================== FILTERING =====================
@@ -309,9 +187,11 @@
     var s = state.itemStatuses[item.key];
     if (state.filter === 'unchecked' && s) return false;
     if (state.filter === 'noncompliant' && s !== 'noncompliant') return false;
+    if (state.filter === 'red' && item.color !== 'red') return false;
     if (state.searchQuery) {
       var q = state.searchQuery.toLowerCase();
-      if (itemText(item).toLowerCase().indexOf(q) === -1 && item.num.toLowerCase().indexOf(q) === -1) return false;
+      var hay = (item.text + ' ' + item.num + ' ' + item.band + ' ' + item.norm + ' ' + item.src).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
     }
     return true;
   }
@@ -319,72 +199,85 @@
   // ===================== TOAST =====================
   function showToast(msg) {
     var el = document.getElementById('toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'toast';
-      el.className = 'toast';
-      document.body.appendChild(el);
-    }
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
     el.textContent = msg;
     el.classList.add('visible');
     setTimeout(function () { el.classList.remove('visible'); }, 2500);
   }
 
   // ===================== BUILD HTML =====================
+  function buildDeptSwitchHtml() {
+    var h = '';
+    CHECKLISTS.forEach(function (cl) {
+      var st = getStats(itemsOf(cl));
+      h += '<button class="dept-btn' + (cl.id === state.activeChecklist ? ' active' : '') + '" data-checklist="' + cl.id + '">' +
+        '<span class="dept-name">' + escapeHtml(cl.name) + '</span>' +
+        '<span class="dept-sub">' + escapeHtml(cl.sub) + ' · ' + st.done + '/' + st.total + '</span></button>';
+    });
+    return '<div class="dept-switch" role="tablist">' + h + '</div>';
+  }
+
+  function progressStatsHtml(stats) {
+    return '<span class="stat-compliant">' + stats.compliant + ' ' + t('compliantShort') + '</span>' +
+      '<span class="stat-noncompliant">' + stats.noncompliant + ' ' + t('noncompliantShort') + '</span>' +
+      '<span class="stat-na">' + stats.na + ' ' + t('naShort') + '</span>' +
+      '<span class="stat-unchecked">' + stats.unchecked + ' ' + t('uncheckedShort') + '</span>' +
+      '<span class="stat-total">' + stats.done + '/' + stats.total + '</span>';
+  }
+
+  function filterButtonsHtml(stats) {
+    var redCount = getAllItems().filter(function (i) { return i.color === 'red'; }).length;
+    function b(f, label) { return '<button class="filter-btn' + (state.filter === f ? ' active' : '') + '" data-filter="' + f + '">' + label + '</button>'; }
+    return b('all', t('all') + ' (' + stats.total + ')') +
+      b('unchecked', t('unchecked') + ' (' + stats.unchecked + ')') +
+      b('noncompliant', t('noncompliant') + ' (' + stats.noncompliant + ')') +
+      b('red', '<span class="sev-dot red"></span>' + t('sevRed') + ' (' + redCount + ')');
+  }
+
   function buildHeaderHtml() {
     var stats = getOverallStats();
-    var pct = stats.total > 0 ? Math.round((stats.compliant / stats.total) * 100) : 0;
-
+    var donePct = stats.total ? Math.round(stats.done / stats.total * 100) : 0;
     var tabsHtml = '';
     CHECKLIST_DATA.forEach(function (section) {
-      var items = [];
-      section.subsections.forEach(function (ss) { items = items.concat(ss.items); });
-      var ss = getStats(items);
+      var ss = getStats(sectionItems(section));
       tabsHtml += '<button class="section-tab" data-section="' + section.num + '">' +
-        '<span>' + section.num + '. ' + escapeHtml(secTitle(section.num).split(' ')[0]) + '</span>' +
-        '<span class="tab-progress">' + ss.compliant + '/' + ss.total + '</span></button>';
+        '<span>' + section.num + '-' + t('stage').toLowerCase() + '</span>' +
+        '<span class="tab-progress">' + ss.done + '/' + ss.total + '</span></button>';
     });
-
-    var clSwitchHtml = '';
-    if (typeof CHECKLISTS !== 'undefined' && CHECKLISTS.length > 1) {
-      CHECKLISTS.forEach(function (cl) {
-        clSwitchHtml += '<button class="cl-switch-btn' + (cl.id === state.activeChecklist ? ' active' : '') +
-          '" data-checklist="' + cl.id + '" title="' + escapeHtml(clName(cl)) + '">' + escapeHtml(clName(cl)) + '</button>';
-      });
-      clSwitchHtml = '<div class="checklist-switcher">' + clSwitchHtml + '</div>';
-    }
 
     return '<header id="app-header">' +
       '<div class="header-top">' +
-        '<div class="app-title">' + t('appTitle') + '</div>' +
+        '<div class="app-title">' + escapeHtml(CFG.liftName) + ' — ' + t('appTitle') + '</div>' +
         '<div class="header-actions">' +
-          '<select id="lang-select" aria-label="Language"><option value="ru"' + (state.lang === 'ru' ? ' selected' : '') + '>RU</option>' +
-          '<option value="uz"' + (state.lang === 'uz' ? ' selected' : '') + '>UZ</option></select>' +
           '<button id="btn-save" class="btn-success">' + t('save') + '</button>' +
           '<button id="btn-history">' + t('history') + '</button>' +
           '<button id="btn-new">' + t('newInspection') + '</button>' +
           '<button id="btn-print">' + t('print') + '</button>' +
         '</div>' +
       '</div>' +
-      clSwitchHtml +
+      buildDeptSwitchHtml() +
       '<div class="progress-bar-container">' +
-        '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
-        '<div class="progress-stats">' +
-          '<span class="stat-compliant">' + stats.compliant + '/' + stats.total + ' ' + t('compliant') + '</span>' +
-          '<span class="stat-noncompliant">' + stats.noncompliant + ' ' + t('noncompliantShort') + '</span>' +
-          '<span class="stat-unchecked">' + stats.unchecked + ' ' + t('uncheckedShort') + '</span>' +
-        '</div>' +
+        '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + donePct + '%"></div></div>' +
+        '<div class="progress-stats">' + progressStatsHtml(stats) + '</div>' +
       '</div>' +
       '<div class="search-filter-bar">' +
         '<div class="search-box"><input type="text" id="search-input" placeholder="' + t('search') + '" value="' + escapeHtml(state.searchQuery) + '"></div>' +
-        '<div class="filter-buttons">' +
-          '<button class="filter-btn' + (state.filter === 'all' ? ' active' : '') + '" data-filter="all">' + t('all') + ' (' + stats.total + ')</button>' +
-          '<button class="filter-btn' + (state.filter === 'unchecked' ? ' active' : '') + '" data-filter="unchecked">' + t('unchecked') + ' (' + stats.unchecked + ')</button>' +
-          '<button class="filter-btn' + (state.filter === 'noncompliant' ? ' active' : '') + '" data-filter="noncompliant">' + t('noncompliant') + ' (' + stats.noncompliant + ')</button>' +
-        '</div>' +
+        '<div class="filter-buttons">' + filterButtonsHtml(stats) + '</div>' +
       '</div>' +
       '<div class="section-nav">' + tabsHtml + '</div>' +
     '</header>';
+  }
+
+  function legendHtml() {
+    return '<div class="legend"><span class="legend-title">' + t('legend') + '</span>' +
+      '<span class="legend-item" title="' + escapeHtml(t('sevBlueFull')) + '"><span class="sev-dot blue"></span>' + t('sevBlue') + '</span>' +
+      '<span class="legend-item" title="' + escapeHtml(t('sevYellowFull')) + '"><span class="sev-dot yellow"></span>' + t('sevYellow') + '</span>' +
+      '<span class="legend-item" title="' + escapeHtml(t('sevRedFull')) + '"><span class="sev-dot red"></span>' + t('sevRed') + '</span>' +
+      '</div>';
+  }
+
+  function statusLabel(s) {
+    return s === 'compliant' ? t('compliantShort') : s === 'noncompliant' ? t('noncompliantShort') : s === 'na' ? t('naShort') : '';
   }
 
   function buildItemHtml(item) {
@@ -392,194 +285,150 @@
     var status = state.itemStatuses[key] || '';
     var comment = state.itemComments[key] || '';
     var commentVis = state.commentVisible[key];
-    var sc = status === 'compliant' ? ' status-compliant' : status === 'noncompliant' ? ' status-noncompliant' : '';
-    var printLabel = status === 'compliant' ? t('compliant') : status === 'noncompliant' ? t('noncompliantShort') : '';
-    var printClass = status === 'compliant' ? ' compliant' : status === 'noncompliant' ? ' noncompliant' : '';
-    var textHtml = state.searchQuery ? highlightText(itemText(item), state.searchQuery) : escapeHtml(itemText(item));
+    var detVis = state.detailsVisible[key];
+    var sc = status ? ' status-' + status : '';
+    var q = state.searchQuery;
     var ro = state.readonlyMode;
+    var sevTitle = item.color === 'blue' ? t('sevBlueFull') : item.color === 'yellow' ? t('sevYellowFull') : item.color === 'red' ? t('sevRedFull') : t('sevNone');
 
-    var html = '<div class="check-item' + sc + '" data-item="' + key + '">' +
-      '<span class="item-num">' + item.num + '</span>' +
-      '<span class="item-text">' + textHtml +
-        (item.enRef ? '<span class="en-ref">' + escapeHtml(item.enRef) + '</span>' : '') +
-        '<span class="item-status-print' + printClass + '">' + (printLabel ? '[ ' + printLabel + ' ]' : '') + '</span>' +
+    var meta = '';
+    if (item.method) meta += '<span class="meta-chip">' + escapeHtml(item.method) + '</span>';
+    if (item.tools) meta += '<span class="meta-chip tools">&#128208; ' + escapeHtml(item.tools) + '</span>';
+
+    var html = '<div class="check-item sev-' + (item.color || 'none') + sc + '" data-item="' + key + '">' +
+      '<span class="item-num" title="' + escapeHtml(sevTitle) + '"><span class="sev-dot ' + (item.color || 'none') + '"></span>' + item.num +
+        (item.band ? '<span class="item-band">' + highlightText(item.band, q) + '</span>' : '') + '</span>' +
+      '<span class="item-text">' + highlightText(item.text, q) +
+        (meta ? '<span class="item-meta">' + meta + '</span>' : '') +
+        '<span class="item-status-print">' + (status ? '[ ' + statusLabel(status) + ' ]' : '') + '</span>' +
       '</span>' +
       '<div class="item-actions">';
     if (!ro) {
       html += '<button class="status-btn btn-compliant' + (status === 'compliant' ? ' active' : '') + '" data-status-btn="' + key + '" data-val="compliant" title="' + t('compliant') + '">&#10003;</button>' +
-        '<button class="status-btn btn-noncompliant' + (status === 'noncompliant' ? ' active' : '') + '" data-status-btn="' + key + '" data-val="noncompliant" title="' + t('noncompliantShort') + '">&#10007;</button>' +
-        '<button class="btn-comment' + (comment ? ' has-comment' : '') + '" data-comment-toggle="' + key + '" title="' + t('comment') + '">&#9998;</button>';
+        '<button class="status-btn btn-noncompliant' + (status === 'noncompliant' ? ' active' : '') + '" data-status-btn="' + key + '" data-val="noncompliant" title="' + t('noncompliant') + '">&#10007;</button>' +
+        '<button class="status-btn btn-na' + (status === 'na' ? ' active' : '') + '" data-status-btn="' + key + '" data-val="na" title="' + t('na') + '">—</button>';
     }
+    html += '<button class="btn-comment' + (comment ? ' has-comment' : '') + '" data-comment-toggle="' + key + '" title="' + t('comment') + '">&#9998;</button>' +
+      '<button class="btn-details' + (detVis ? ' on' : '') + '" data-details-toggle="' + key + '" title="' + t('details') + '">i</button>';
     html += '</div></div>';
+
+    html += '<div class="item-details' + (detVis ? ' visible' : '') + '" data-details-area="' + key + '">' +
+      (item.norm ? '<div class="det-row"><div class="det-label">' + t('norm') + '</div><div class="det-val">' + nl2br(item.norm) + '</div></div>' : '') +
+      (item.src ? '<div class="det-row"><div class="det-label">' + t('src') + '</div><div class="det-val">' + nl2br(item.src) + '</div></div>' : '') +
+      '<div class="det-row"><div class="det-label">' + escapeHtml(sevTitle.split(' (')[0]) + '</div></div>' +
+      '</div>';
 
     html += '<div class="item-comment' + ((commentVis || comment) ? ' visible' : '') + '" data-comment-area="' + key + '">' +
       '<textarea placeholder="' + t('comment') + '" data-comment-input="' + key + '"' + (ro ? ' readonly' : '') + '>' + escapeHtml(comment) + '</textarea>' +
       '<span class="print-comment">' + escapeHtml(comment) + '</span></div>';
-
     return html;
   }
 
-  function buildSubsectionHtml(sub) {
-    var isCollapsed = state.collapsedSubsections[sub.num];
+  function bulkButton(items, attr, keyVal) {
+    if (state.readonlyMode) return '';
+    var allC = items.length > 0 && items.every(function (it) { return state.itemStatuses[it.key] === 'compliant'; });
+    var anyUnchecked = items.some(function (it) { return !state.itemStatuses[it.key]; });
+    if (!allC && !anyUnchecked) return '';
+    return '<button class="btn-select-all" ' + attr + '="' + keyVal + '">' + (allC ? t('clearAll') : t('markRest')) + '</button>';
+  }
+
+  function buildSubsectionHtml(sub, forceOpen) {
+    var isCollapsed = !forceOpen && state.collapsedSubsections[sub.key];
     var stats = getStats(sub.items);
     var isFiltering = state.searchQuery || state.filter !== 'all';
-
-    // Gather visible items
-    var visItems = [];
-    for (var i = 0; i < sub.items.length; i++) {
-      if (itemVisible(sub.items[i])) visItems.push(sub.items[i]);
-    }
+    var visItems = sub.items.filter(itemVisible);
     if (visItems.length === 0 && isFiltering) return '';
+    var hasRed = sub.items.some(function (i) { return i.color === 'red'; });
 
-    var allCompl = sub.items.length > 0 && sub.items.every(function (it) { return state.itemStatuses[it.key] === 'compliant'; });
-    var btnLbl = allCompl ? t('deselectAll') : t('selectAllCompliant');
-
-    var html = '<div class="subsection-block' + (isCollapsed ? ' collapsed' : '') + '" id="subsection-' + sub.num + '">' +
-      '<div class="subsection-header" data-subsection-toggle="' + sub.num + '">' +
+    var html = '<div class="subsection-block' + (isCollapsed ? ' collapsed' : '') + '" id="sub-' + sub.key.replace(/[^a-z0-9]/gi, '_') + '">' +
+      '<div class="subsection-header" data-subsection-toggle="' + sub.key + '">' +
         '<div class="subsection-header-left">' +
-          '<span class="subsection-color-dot ' + sub.color + '"></span>' +
           '<span class="subsection-num">' + sub.num + '</span>' +
-          '<span class="subsection-title">' + escapeHtml(subTitle(sub)) + '</span>' +
+          '<span class="subsection-title">' + escapeHtml(sub.title) + (hasRed ? ' <span class="sev-dot red small" title="' + escapeHtml(t('sevRedFull')) + '"></span>' : '') + '</span>' +
         '</div>' +
         '<div class="subsection-header-right">' +
-          '<span class="subsection-progress">' + stats.compliant + '/' + stats.total + '</span>' +
-          (!state.readonlyMode ? '<button class="btn-select-all" data-select-all="' + sub.num + '">' + btnLbl + '</button>' : '') +
+          '<span class="subsection-progress' + (stats.noncompliant ? ' has-nc' : '') + '">' + stats.done + '/' + stats.total + '</span>' +
+          bulkButton(sub.items, 'data-select-all', sub.key) +
           '<span class="subsection-chevron">&#9660;</span>' +
         '</div>' +
-      '</div>';
-
-    html += '<div class="subsection-items">';
-    for (var j = 0; j < visItems.length; j++) {
-      html += buildItemHtml(visItems[j]);
-    }
+      '</div><div class="subsection-items">';
+    if (!isCollapsed) for (var j = 0; j < visItems.length; j++) html += buildItemHtml(visItems[j]);
     html += '</div></div>';
-
     return html;
   }
 
   function buildSectionHtml(section) {
-    var isCollapsed = state.collapsedSections[section.num];
-    var items = [];
-    section.subsections.forEach(function (ss) { items = items.concat(ss.items); });
+    var isCollapsed = state.collapsedSections[section.key];
+    var items = sectionItems(section);
     var stats = getStats(items);
     var isFiltering = state.searchQuery || state.filter !== 'all';
-
-    var hasVisible = items.some(itemVisible);
-    if (!hasVisible && isFiltering) return '';
-
-    var pct = stats.total > 0 ? Math.round((stats.compliant / stats.total) * 100) : 0;
-    var allComplSec = items.length > 0 && items.every(function (it) { return state.itemStatuses[it.key] === 'compliant'; });
-    var secBtnLbl = allComplSec ? t('deselectAll') : t('selectAllCompliant');
+    if (isFiltering && !items.some(itemVisible)) return '';
 
     var html = '<div class="section-block' + (isCollapsed ? ' collapsed' : '') + '" id="section-' + section.num + '">' +
-      '<div class="section-header" data-section-toggle="' + section.num + '">' +
-        '<h2><span class="section-num">' + section.num + '</span>' + escapeHtml(secTitle(section.num)) + '</h2>' +
+      '<div class="section-header" data-section-toggle="' + section.key + '">' +
+        '<h2><span class="section-num">' + section.num + '</span><span class="section-title-text"><b>' + section.num + '-' + t('stage').toUpperCase() + '.</b> ' + escapeHtml(section.title) + '</span></h2>' +
         '<div class="section-header-right">' +
-          '<span class="section-progress">' + stats.compliant + '/' + stats.total + ' (' + pct + '%) | ' + stats.noncompliant + ' ' + t('noncompliantShort') + '</span>' +
-          (!state.readonlyMode ? '<button class="btn-select-all btn-select-all-section" data-select-all-section="' + section.num + '">' + secBtnLbl + '</button>' : '') +
+          '<span class="section-progress">' + stats.done + '/' + stats.total + ' | ' + stats.noncompliant + ' ' + t('noncompliantShort') + '</span>' +
+          bulkButton(items, 'data-select-all-section', section.key) +
           '<span class="section-chevron">&#9660;</span>' +
         '</div>' +
       '</div>' +
-      '<div class="section-body">';
-
-    for (var i = 0; i < section.subsections.length; i++) {
-      html += buildSubsectionHtml(section.subsections[i]);
-    }
-
+      '<div class="section-body">' +
+      (section.note ? '<div class="stage-note">&#9888;&#65039; ' + escapeHtml(section.note) + '</div>' : '');
+    for (var i = 0; i < section.subsections.length; i++) html += buildSubsectionHtml(section.subsections[i], isFiltering);
     html += '</div></div>';
     return html;
   }
 
   function buildMainContentHtml() {
     var html = '';
-    for (var i = 0; i < CHECKLIST_DATA.length; i++) {
-      html += buildSectionHtml(CHECKLIST_DATA[i]);
-    }
+    for (var i = 0; i < CHECKLIST_DATA.length; i++) html += buildSectionHtml(CHECKLIST_DATA[i]);
     if (!html) html = '<div class="no-results">' + t('noResults') + '</div>';
+    if (ACTIVE.footer && ACTIVE.footer.length && !state.searchQuery && state.filter === 'all') {
+      html += '<div class="footer-notes"><h3>' + t('notes') + '</h3>' +
+        ACTIVE.footer.map(function (n) { return '<p>' + nl2br(n) + '</p>'; }).join('') + '</div>';
+    }
     return '<div class="main-content" id="main-content">' + html + '</div>';
   }
 
   // ===================== REPORT HEADER FORM =====================
   var INFO_GROUPS = [
-    { title: 'ОТЧЁТ О ТЕХНИЧЕСКОМ ОСМОТРЕ ЛИФТА', fields: [
-      { k: 'responsibleBody', label: 'Наименование ответственного органа', hint: 'Орган, ответственный за лифт. Пишите так, как указано в регистрационных документах.' },
-      { k: 'liftId', label: 'Идентификационный номер лифта', hint: 'Идентификационный номер лифта из его документов или с таблички.' },
-      { k: 'reportNo', label: '№ отчёта / № повторного отчёта', hint: 'Номер этого отчёта. Если осмотр повторный, укажите номер повторного отчёта.' },
-      { k: 'inspectionDate', label: 'Дата технического осмотра', type: 'date', hint: 'Дата, когда проводится осмотр. По умолчанию подставляется сегодняшняя.' },
-      { k: 'inspectorName', label: 'Инспектор', hint: 'ФИО того, кто проводит осмотр.' }
+    { title: 'ЛИФТНИ ТЕХНИК КЎРИКДАН ЎТКАЗИШ ҲИСОБОТИ', fields: [
+      { k: 'responsibleBody', label: 'Масъул орган номи', hint: 'Лифт учун масъул орган. Рўйхатдан ўтказиш ҳужжатларида кўрсатилгандек ёзинг.' },
+      { k: 'liftId', label: 'Лифтнинг идентификация рақами', hint: 'Лифтнинг идентификация рақами (ҳужжатлардан ёки табличкадан).' },
+      { k: 'reportNo', label: '№ ҳисобот / такрорий ҳисобот №', hint: 'Ушбу ҳисоботнинг рақами. Кўрик такрорий бўлса, такрорий ҳисобот рақамини кўрсатинг.' },
+      { k: 'inspectionDate', label: 'Техник кўрик санаси', type: 'date', hint: 'Кўрик ўтказилаётган сана. Одатда бугунги сана қўйилади.' },
+      { k: 'inspectorName', label: 'Инспектор', hint: 'Кўрикни ўтказаётган шахснинг Ф.И.Ш.' }
     ]},
-    { title: 'ИНФОРМАЦИЯ О ЛИФТЕ', fields: [
-      { k: 'regNumber', label: 'Регистрационный номер', hint: 'Регистрационный номер лифта из регистрационных документов.' },
-      { k: 'regDate', label: 'Дата регистрации', type: 'date', hint: 'Дата, когда лифт был зарегистрирован.' },
-      { k: 'conformityMark', label: 'Национальный знак соответствия', hint: 'Знак соответствия лифта, как он указан в документах.' },
-      { k: 'standards', label: 'Стандарт / стандарты', hint: 'Стандарт или стандарты, по которым лифт изготовлен и проверяется.' },
-      { k: 'liftType', label: 'Тип лифта', type: 'choice', options: ['Электрический', 'Гидравлический'], hint: 'Выберите тип привода лифта. Повторное нажатие снимает выбор.' },
-      { k: 'serialNumber', label: 'Серийный номер лифта', hint: 'Заводской (серийный) номер лифта с таблички.' },
-      { k: 'capacity', label: 'Номинальная грузоподъёмность (кг)', mode: 'decimal', hint: 'Номинальная грузоподъёмность по табличке, в килограммах.' },
-      { k: 'speed', label: 'Номинальная скорость движения лифта (м/с)', mode: 'decimal', hint: 'Номинальная скорость по табличке, в метрах в секунду.' },
-      { k: 'address', label: 'Адрес объекта', wide: true, hint: 'Адрес здания или сооружения, где установлен лифт.' }
+    { title: 'ЛИФТ ҲАҚИДА МАЪЛУМОТ', fields: [
+      { k: 'regNumber', label: 'Рўйхатдан ўтказиш рақами', hint: 'Лифтнинг рўйхатдан ўтказиш ҳужжатларидаги рақами.' },
+      { k: 'regDate', label: 'Рўйхатдан ўтказилган сана', type: 'date', hint: 'Лифт рўйхатдан ўтказилган сана.' },
+      { k: 'conformityMark', label: 'Миллий мувофиқлик белгиси', hint: 'Ҳужжатларда кўрсатилган лифтнинг мувофиқлик белгиси.' },
+      { k: 'standards', label: 'Стандарт / стандартлар', hint: 'Лифт ишлаб чиқарилган ва текширилаётган стандарт ёки стандартлар.' },
+      { k: 'machineRoom', label: 'Машина хонаси', type: 'choice', options: ['Машина хонали', 'Машина хонасиз'], hint: 'Лифт машина хонали ёки машина хонасиз эканини танланг. Қайта босилса, танлов бекор бўлади.' },
+      { k: 'serialNumber', label: 'Лифт серия рақами', hint: 'Лифт табличкасидаги заводда берилган (серия) рақами.' },
+      { k: 'capacity', label: 'Номинал юк кўтарувчанлиги (кг)', mode: 'decimal', hint: 'Табличкадаги номинал юк кўтарувчанлик, килограммда.' },
+      { k: 'speed', label: 'Лифтнинг номинал ҳаракат тезлиги (м/с)', mode: 'decimal', hint: 'Табличкадаги номинал тезлик, секундига метрда.' },
+      { k: 'address', label: 'Объект манзили', wide: true, hint: 'Лифт ўрнатилган бино ёки иншоотнинг манзили.' }
     ]},
-    { title: 'ИНФОРМАЦИЯ О ВЛАДЕЛЬЦЕ ЗДАНИЯ (СООРУЖЕНИЯ)', fields: [
-      { k: 'ownerAddress', label: 'Адрес', wide: true, hint: 'Адрес владельца здания (сооружения).' },
-      { k: 'ownerPhone', label: 'Номер телефона', type: 'tel', hint: 'Контактный телефон владельца.' }
+    { title: 'БИНО (ИНШООТ) ЭГАСИ ҲАҚИДА МАЪЛУМОТ', fields: [
+      { k: 'ownerAddress', label: 'Манзил', wide: true, hint: 'Бино (иншоот) эгасининг манзили.' },
+      { k: 'ownerPhone', label: 'Телефон рақами', type: 'tel', hint: 'Бино эгасининг алоқа телефони.' }
     ]},
-    { title: 'ИНФОРМАЦИЯ ОБ ОРГАНИЗАЦИИ, ОСУЩЕСТВЛЯЮЩЕЙ ТЕХНИЧЕСКОЕ ОБСЛУЖИВАНИЕ', fields: [
-      { k: 'orgAddress', label: 'Адрес', wide: true, hint: 'Адрес организации, которая обслуживает лифт.' },
-      { k: 'orgPhone', label: 'Номер телефона', type: 'tel', hint: 'Контактный телефон обслуживающей организации.' },
-      { k: 'orgStaff', label: 'Сотрудники организации', wide: true, hint: 'ФИО и должности сотрудников, которые обслуживают этот лифт.' },
-      { k: 'orgFunction', label: 'Выполняемая функция', wide: true, hint: 'Что именно делает организация: техническое обслуживание, ремонт и т. п.' }
+    { title: 'ТЕХНИК ХИЗМАТ КЎРСАТУВЧИ ТАШКИЛОТ ҲАҚИДА МАЪЛУМОТ', fields: [
+      { k: 'orgAddress', label: 'Манзил', wide: true, hint: 'Лифтга хизмат кўрсатувчи ташкилотнинг манзили.' },
+      { k: 'orgPhone', label: 'Телефон рақами', type: 'tel', hint: 'Хизмат кўрсатувчи ташкилотнинг алоқа телефони.' },
+      { k: 'orgStaff', label: 'Ташкилот ходимлари', wide: true, hint: 'Ушбу лифтга хизмат кўрсатувчи ходимларнинг Ф.И.Ш. ва лавозимлари.' },
+      { k: 'orgFunction', label: 'Бажариладиган вазифа', wide: true, hint: 'Ташкилот айнан нима қилади: техник хизмат кўрсатиш, таъмирлаш ва ҳ.к.' }
     ]},
-    { title: 'ДОКУМЕНТЫ, СВЯЗАННЫЕ С ПОСТАВЩИКОМ И ТЕХНИЧЕСКИМ ОБСЛУЖИВАНИЕМ', fields: [
-      { k: 'declaration', label: 'Декларация', hint: 'Номер и дата декларации (о соответствии) на лифт.' },
-      { k: 'contract', label: 'Дата и срок действия договора', hint: 'Когда заключён договор на техническое обслуживание и до какого числа действует.' },
-      { k: 'conformityMarkNo', label: 'Номер знака соответствия', hint: 'Номер знака соответствия из документов.' }
+    { title: 'ТАЪМИНОТЧИ ВА ТЕХНИК ХИЗМАТ БИЛАН БОҒЛИҚ ҲУЖЖАТЛАР', fields: [
+      { k: 'declaration', label: 'Декларация', hint: 'Лифтга берилган (мувофиқлик) декларациясининг рақами ва санаси.' },
+      { k: 'contract', label: 'Шартнома санаси ва амал қилиш муддати', hint: 'Техник хизмат кўрсатиш шартномаси қачон тузилган ва қайси санагача амал қилади.' },
+      { k: 'conformityMarkNo', label: 'Мувофиқлик белгиси рақами', hint: 'Ҳужжатлардаги мувофиқлик белгисининг рақами.' }
     ]}
   ];
 
-  // Uzbek (Cyrillic) captions for the report form. Stored values are language-independent
-  // (liftType keeps its Russian value so saved inspections stay valid), only captions change.
-  var INFO_UZ = {
-    groups: [
-      'ЛИФТНИ ТЕХНИК КЎРИКДАН ЎТКАЗИШ ҲИСОБОТИ',
-      'ЛИФТ ҲАҚИДА МАЪЛУМОТ',
-      'БИНО (ИНШООТ) ЭГАСИ ҲАҚИДА МАЪЛУМОТ',
-      'ТЕХНИК ХИЗМАТ КЎРСАТУВЧИ ТАШКИЛОТ ҲАҚИДА МАЪЛУМОТ',
-      'ТАЪМИНОТЧИ ВА ТЕХНИК ХИЗМАТ БИЛАН БОҒЛИҚ ҲУЖЖАТЛАР'
-    ],
-    fields: {
-      responsibleBody: ['Масъул орган номи', 'Лифт учун масъул орган. Рўйхатдан ўтказиш ҳужжатларида кўрсатилгандек ёзинг.'],
-      liftId: ['Лифтнинг идентификация рақами', 'Лифтнинг идентификация рақами (ҳужжатлардан ёки табличкадан).'],
-      reportNo: ['№ ҳисобот / такрорий ҳисобот №', 'Ушбу ҳисоботнинг рақами. Кўрик такрорий бўлса, такрорий ҳисобот рақамини кўрсатинг.'],
-      inspectionDate: ['Техник кўрик санаси', 'Кўрик ўтказилаётган сана. Одатда бугунги сана қўйилади.'],
-      inspectorName: ['Инспектор', 'Кўрикни ўтказаётган шахснинг Ф.И.Ш.'],
-      regNumber: ['Рўйхатдан ўтказиш рақами', 'Лифтнинг рўйхатдан ўтказиш ҳужжатларидаги рақами.'],
-      regDate: ['Рўйхатдан ўтказилган сана', 'Лифт рўйхатдан ўтказилган сана.'],
-      conformityMark: ['Миллий мувофиқлик белгиси', 'Ҳужжатларда кўрсатилган лифтнинг мувофиқлик белгиси.'],
-      standards: ['Стандарт / стандартлар', 'Лифт ишлаб чиқарилган ва текширилаётган стандарт ёки стандартлар.'],
-      liftType: ['Лифт тури', 'Лифт юритмасининг турини танланг. Қайта босилса, танлов бекор бўлади.'],
-      serialNumber: ['Лифт серия рақами', 'Лифт табличкасидаги заводда берилган (серия) рақами.'],
-      capacity: ['Номинал юк кўтарувчанлиги (кг)', 'Табличкадаги номинал юк кўтарувчанлик, килограммда.'],
-      speed: ['Лифтнинг номинал ҳаракат тезлиги (м/с)', 'Табличкадаги номинал тезлик, секундига метрда.'],
-      address: ['Объект манзили', 'Лифт ўрнатилган бино ёки иншоотнинг манзили.'],
-      ownerAddress: ['Манзил', 'Бино (иншоот) эгасининг манзили.'],
-      ownerPhone: ['Телефон рақами', 'Бино эгасининг алоқа телефони.'],
-      orgAddress: ['Манзил', 'Лифтга хизмат кўрсатувчи ташкилотнинг манзили.'],
-      orgPhone: ['Телефон рақами', 'Хизмат кўрсатувчи ташкилотнинг алоқа телефони.'],
-      orgStaff: ['Ташкилот ходимлари', 'Ушбу лифтга хизмат кўрсатувчи ходимларнинг Ф.И.Ш. ва лавозимлари.'],
-      orgFunction: ['Бажариладиган вазифа', 'Ташкилот айнан нима қилади: техник хизмат кўрсатиш, таъмирлаш ва ҳ.к.'],
-      declaration: ['Декларация', 'Лифтга берилган (мувофиқлик) декларациясининг рақами ва санаси.'],
-      contract: ['Шартнома санаси ва амал қилиш муддати', 'Техник хизмат кўрсатиш шартномаси қачон тузилган ва қайси санагача амал қилади.'],
-      conformityMarkNo: ['Мувофиқлик белгиси рақами', 'Ҳужжатлардаги мувофиқлик белгисининг рақами.']
-    },
-    options: { liftType: ['Электр', 'Гидравлик'] }
-  };
-  function gTitle(g, gi) { return (state.lang === 'uz' && INFO_UZ.groups[gi]) || g.title; }
-  function fLabel(f) { var u = state.lang === 'uz' && INFO_UZ.fields[f.k]; return u ? u[0] : f.label; }
-  function fHint(f) { var u = state.lang === 'uz' && INFO_UZ.fields[f.k]; return u ? u[1] : f.hint; }
-  function optLabel(f, i, o) { var u = state.lang === 'uz' && INFO_UZ.options[f.k]; return (u && u[i]) || o; }
-
   function infoVal(k) { return (state.elevatorInfo && state.elevatorInfo[k]) || ''; }
-
   function infoFilledCount() {
     var filled = 0, total = 0;
     INFO_GROUPS.forEach(function (g) { g.fields.forEach(function (f) { total++; if (String(infoVal(f.k)).trim()) filled++; }); });
@@ -589,8 +438,8 @@
   function buildInfoField(f, ro) {
     var v = infoVal(f.k), id = 'info-' + f.k, ctl;
     if (f.type === 'choice') {
-      ctl = '<div class="seg" role="group">' + f.options.map(function (o, oi) {
-        return '<button type="button" class="seg-btn' + (v === o ? ' on' : '') + '" data-info-choice="' + f.k + '" data-value="' + escapeHtml(o) + '"' + (state.readonlyMode ? ' disabled' : '') + '>' + escapeHtml(optLabel(f, oi, o)) + '</button>';
+      ctl = '<div class="seg" role="group">' + f.options.map(function (o) {
+        return '<button type="button" class="seg-btn' + (v === o ? ' on' : '') + '" data-info-choice="' + f.k + '" data-value="' + escapeHtml(o) + '"' + (state.readonlyMode ? ' disabled' : '') + '>' + escapeHtml(o) + '</button>';
       }).join('') + '</div>';
     } else {
       var type = f.type === 'date' ? 'date' : (f.type === 'tel' ? 'tel' : 'text');
@@ -598,15 +447,15 @@
       ctl = '<input type="' + type + '"' + mode + ' id="' + id + '" data-info="' + f.k + '" value="' + escapeHtml(v) + '" autocomplete="off"' + ro + '>';
     }
     return '<div class="field-group' + (f.wide ? ' wide' : '') + '">' +
-      '<div class="field-label"><label for="' + id + '">' + fLabel(f) + '</label>' +
+      '<div class="field-label"><label for="' + id + '">' + f.label + '</label>' +
       '<button type="button" class="hint-btn" data-info-hint aria-label="' + t('hintAria') + '">?</button></div>' +
-      ctl + '<div class="field-hint">' + fHint(f) + '</div></div>';
+      ctl + '<div class="field-hint">' + f.hint + '</div></div>';
   }
 
   function buildElevatorInfoHtml() {
     var ro = state.readonlyMode ? ' readonly' : '';
-    var groups = INFO_GROUPS.map(function (g, gi) {
-      return '<div class="info-group"><div class="info-group-title">' + gTitle(g, gi) + '</div>' +
+    var groups = INFO_GROUPS.map(function (g) {
+      return '<div class="info-group"><div class="info-group-title">' + g.title + '</div>' +
         '<div class="info-grid">' + g.fields.map(function (f) { return buildInfoField(f, ro); }).join('') + '</div></div>';
     }).join('');
     return '<div class="elevator-info' + (state.elevatorInfoCollapsed ? ' collapsed' : '') + (state.showHints ? ' show-hints' : '') + '" id="elevator-info">' +
@@ -620,74 +469,68 @@
   }
 
   function buildPrintFormHtml() {
+    var cols = INFO_GROUPS[0].fields.length;
     var h = '<table class="print-form">';
     INFO_GROUPS.forEach(function (g, gi) {
       if (gi === 0) {
-        h += '<tr class="pf-title"><td colspan="' + g.fields.length + '">' + gTitle(g, gi) + '</td></tr><tr class="pf-lab">';
-        g.fields.forEach(function (f) { h += '<td>' + fLabel(f) + '</td>'; });
+        h += '<tr class="pf-title"><td colspan="' + cols + '">' + g.title + '</td></tr><tr class="pf-lab">';
+        g.fields.forEach(function (f) { h += '<td>' + f.label + '</td>'; });
         h += '</tr><tr class="pf-val">';
         g.fields.forEach(function (f) { h += '<td>' + (escapeHtml(infoVal(f.k)) || '&nbsp;') + '</td>'; });
         h += '</tr>';
       } else {
-        h += '<tr class="pf-title"><td colspan="' + INFO_GROUPS[0].fields.length + '">' + gTitle(g, gi) + '</td></tr>';
+        h += '<tr class="pf-title"><td colspan="' + cols + '">' + g.title + '</td></tr>';
         g.fields.forEach(function (f) {
-          h += '<tr><td class="pf-l" colspan="2">' + fLabel(f) + '</td><td colspan="' + (INFO_GROUPS[0].fields.length - 2) + '">' + (escapeHtml(infoVal(f.k)) || '&nbsp;') + '</td></tr>';
+          h += '<tr><td class="pf-l" colspan="2">' + f.label + '</td><td colspan="' + (cols - 2) + '">' + (escapeHtml(infoVal(f.k)) || '&nbsp;') + '</td></tr>';
         });
       }
     });
     return h + '</table>';
   }
+  window.addEventListener('beforeprint', function () { if (!printing) render(); });
+  var printing = false;
 
-  function refreshPrintForm() {
-    var pf = document.querySelector('.print-form');
-    if (pf) pf.outerHTML = buildPrintFormHtml();
+  // Printed act lists every non-compliant item with the inspector's note.
+  function buildPrintFindingsHtml() {
+    var rows = '';
+    CHECKLIST_DATA.forEach(function (sec) {
+      sec.subsections.forEach(function (ss) {
+        ss.items.forEach(function (it) {
+          if (state.itemStatuses[it.key] !== 'noncompliant') return;
+          rows += '<tr><td>' + escapeHtml(it.num) + '</td><td>' + escapeHtml(it.band) + '</td>' +
+            '<td class="pf-sev ' + (it.color || 'none') + '"></td>' +
+            '<td class="pf-text">' + escapeHtml(it.text) + '<div class="pf-sub">' + sec.num + '-' + t('stage').toLowerCase() + ' / ' + ss.num + '. ' + escapeHtml(ss.title) + '</div></td>' +
+            '<td>' + escapeHtml(state.itemComments[it.key] || '') + '</td></tr>';
+        });
+      });
+    });
+    if (!rows) return '';
+    return '<h3 class="pf-find-title">' + t('noncompliant') + '</h3><table class="print-findings"><thead><tr><th>№</th><th>' + t('band') +
+      '</th><th></th><th>' + t('workList') + '</th><th>' + t('comment') + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
-  window.addEventListener('beforeprint', refreshPrintForm);
 
   function buildPrintAndBannerHtml() {
-    var activeName = '';
-    if (typeof CHECKLISTS !== 'undefined') {
-      for (var k = 0; k < CHECKLISTS.length; k++) { if (CHECKLISTS[k].id === state.activeChecklist) { activeName = clName(CHECKLISTS[k]); break; } }
-    }
-    // Per-section statistics rows
     var rows = '';
-    for (var i = 0; i < CHECKLIST_DATA.length; i++) {
-      var sec = CHECKLIST_DATA[i];
-      var its = [];
-      sec.subsections.forEach(function (ss) { its = its.concat(ss.items); });
-      var st = getStats(its);
-      var p = st.total > 0 ? Math.round((st.compliant / st.total) * 100) : 0;
-      rows += '<tr><td class="ps-name">' + sec.num + '. ' + escapeHtml(secTitle(sec.num)) + '</td>' +
-        '<td>' + st.total + '</td>' +
-        '<td class="ps-c">' + st.compliant + '</td>' +
-        '<td class="ps-nc">' + st.noncompliant + '</td>' +
-        '<td>' + st.unchecked + '</td>' +
-        '<td>' + p + '%</td></tr>';
-    }
-    var overall = getOverallStats();
-    var opct = overall.total > 0 ? Math.round((overall.compliant / overall.total) * 100) : 0;
-
+    CHECKLIST_DATA.forEach(function (sec) {
+      var st = getStats(sectionItems(sec));
+      rows += '<tr><td class="ps-name">' + sec.num + '. ' + escapeHtml(sec.title) + '</td><td>' + st.total + '</td>' +
+        '<td class="ps-c">' + st.compliant + '</td><td class="ps-nc">' + st.noncompliant + '</td><td>' + st.na + '</td>' +
+        '<td>' + st.unchecked + '</td><td>' + st.pct + '%</td></tr>';
+    });
+    var o = getOverallStats();
     return '<div class="readonly-banner' + (state.readonlyMode ? ' visible' : '') + '" id="readonly-banner">' +
-        '<span>' + t('readonlyMode') + '</span>' +
-        '<button id="btn-exit-readonly">' + t('exitReadonly') + '</button></div>' +
+        '<span>' + t('readonlyMode') + '</span><button id="btn-exit-readonly">' + t('exitReadonly') + '</button></div>' +
       '<div class="print-header"><h1>' + t('printTitle') + '</h1>' +
-        (activeName ? '<div class="print-checklist-name">' + escapeHtml(activeName) + '</div>' : '') +
-        '<div class="print-info">' +
-        buildPrintFormHtml() +
-      '</div></div>' +
+        '<div class="print-checklist-name">' + nl2br(ACTIVE.title) + '</div>' +
+        '<div class="print-info">' + buildPrintFormHtml() + '</div></div>' +
       '<div class="print-summary"><h3>' + t('printSummary') + '</h3>' +
-        '<p class="print-summary-line">' +
-          t('totalItems') + ': ' + overall.total + ' | ' + t('compliantItems') + ': ' + overall.compliant +
-          ' | ' + t('noncompliantItems') + ': ' + overall.noncompliant + ' | ' + t('uncheckedItems') + ': ' + overall.unchecked +
-          ' | ' + t('passRate') + ': ' + opct + '%</p>' +
-        '<table class="print-section-stats"><thead><tr>' +
-          '<th>' + t('section') + '</th>' +
-          '<th>' + t('totalItems') + '</th>' +
-          '<th>' + t('compliant') + '</th>' +
-          '<th>' + t('noncompliantShort') + '</th>' +
-          '<th>' + t('uncheckedShort') + '</th>' +
-          '<th>%</th>' +
-        '</tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="print-summary-line">' + t('totalItems') + ': ' + o.total + ' | ' + t('compliant') + ': ' + o.compliant +
+          ' | ' + t('noncompliant') + ': ' + o.noncompliant + ' | ' + t('na') + ': ' + o.na + ' | ' + t('unchecked') + ': ' + o.unchecked +
+          ' | ' + t('passRate') + ': ' + o.pct + '%</p>' +
+        '<table class="print-section-stats"><thead><tr><th>' + t('stage') + '</th><th>' + t('totalItems') + '</th><th>' + t('compliantShort') +
+          '</th><th>' + t('noncompliantShort') + '</th><th>' + t('naShort') + '</th><th>' + t('uncheckedShort') + '</th><th>%</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        buildPrintFindingsHtml() +
+        '<div class="print-sign">' + t('printSign') + '</div>' +
       '</div>';
   }
 
@@ -710,26 +553,64 @@
 
   // ===================== RENDER =====================
   function render() {
-    var html = buildHeaderHtml() +
-      buildElevatorInfoHtml() +
-      buildPrintAndBannerHtml() +
-      buildMainContentHtml();
-
-    document.getElementById('app').innerHTML = html;
+    document.getElementById('app').innerHTML = buildHeaderHtml() + legendHtml() + buildElevatorInfoHtml() +
+      buildPrintAndBannerHtml() + buildMainContentHtml();
+    document.title = CFG.liftName + ' — ' + ACTIVE.name;
     updateStickyTop();
-
-    // Only re-render modals if none is currently active
     var modalsEl = document.getElementById('modals');
-    if (!modalsEl.querySelector('.modal-overlay.active')) {
-      renderModals();
-    }
-
-    if (state.scrollPosition) {
-      setTimeout(function () { window.scrollTo(0, state.scrollPosition); }, 0);
-    }
+    if (!modalsEl.querySelector('.modal-overlay.active')) renderModals();
   }
 
-  // ===================== EVENT DELEGATION =====================
+  // Re-render a single object block in place (fast, keeps scroll position).
+  function rerenderSub(sub) {
+    var el = document.getElementById('sub-' + sub.key.replace(/[^a-z0-9]/gi, '_'));
+    var isFiltering = state.searchQuery || state.filter !== 'all';
+    if (el) el.outerHTML = buildSubsectionHtml(sub, isFiltering) || '';
+    refreshCounters();
+  }
+  function refreshCounters() {
+    var stats = getOverallStats();
+    var fill = document.querySelector('.progress-bar-fill');
+    if (fill) fill.style.width = (stats.total ? Math.round(stats.done / stats.total * 100) : 0) + '%';
+    var ps = document.querySelector('.progress-stats'); if (ps) ps.innerHTML = progressStatsHtml(stats);
+    var fb = document.querySelector('.filter-buttons'); if (fb) fb.innerHTML = filterButtonsHtml(stats);
+    var ds = document.querySelector('.dept-switch'); if (ds) ds.outerHTML = buildDeptSwitchHtml();
+    var tabs = document.querySelectorAll('.section-tab');
+    CHECKLIST_DATA.forEach(function (sec, i) {
+      var st = getStats(sectionItems(sec));
+      if (tabs[i]) tabs[i].querySelector('.tab-progress').textContent = st.done + '/' + st.total;
+      var sh = document.querySelector('#section-' + sec.num + ' .section-progress');
+      if (sh) sh.textContent = st.done + '/' + st.total + ' | ' + st.noncompliant + ' ' + t('noncompliantShort');
+      var sb = document.querySelector('#section-' + sec.num + ' > .section-header [data-select-all-section]');
+      var nb = bulkButton(sectionItems(sec), 'data-select-all-section', sec.key);
+      if (sb) { if (nb) sb.outerHTML = nb; else sb.remove(); }
+    });
+  }
+
+  function findSubsection(key) {
+    for (var i = 0; i < CHECKLIST_DATA.length; i++)
+      for (var j = 0; j < CHECKLIST_DATA[i].subsections.length; j++)
+        if (CHECKLIST_DATA[i].subsections[j].key === key) return CHECKLIST_DATA[i].subsections[j];
+    return null;
+  }
+  function findSubByItem(itemKey) {
+    for (var i = 0; i < CHECKLIST_DATA.length; i++)
+      for (var j = 0; j < CHECKLIST_DATA[i].subsections.length; j++) {
+        var ss = CHECKLIST_DATA[i].subsections[j];
+        for (var k = 0; k < ss.items.length; k++) if (ss.items[k].key === itemKey) return ss;
+      }
+    return null;
+  }
+
+  function bulkApply(items) {
+    var allC = items.length > 0 && items.every(function (it) { return state.itemStatuses[it.key] === 'compliant'; });
+    items.forEach(function (it) {
+      if (allC) delete state.itemStatuses[it.key];
+      else if (!state.itemStatuses[it.key]) state.itemStatuses[it.key] = 'compliant';
+    });
+  }
+
+  // ===================== EVENTS =====================
   function setupEventDelegation() {
     var app = document.getElementById('app');
     var searchTimeout = null;
@@ -737,17 +618,11 @@
     app.addEventListener('click', function (e) {
       var target = e.target;
 
-      // Checklist switch
       var clBtn = target.closest('[data-checklist]');
       if (clBtn) {
         var clId = clBtn.getAttribute('data-checklist');
         if (clId !== state.activeChecklist) {
           setActiveChecklist(clId);
-          CHECKLIST_DATA.forEach(function (section) {
-            section.subsections.forEach(function (sub) {
-              if (state.collapsedSubsections[sub.num] === undefined) state.collapsedSubsections[sub.num] = true;
-            });
-          });
           state.searchQuery = '';
           state.filter = 'all';
           scheduleSave();
@@ -757,79 +632,53 @@
         return;
       }
 
-      // Status button
       var statusBtn = target.closest('[data-status-btn]');
       if (statusBtn && !state.readonlyMode) {
-        var num = statusBtn.getAttribute('data-status-btn');
-        var val = statusBtn.getAttribute('data-val');
-        if (state.itemStatuses[num] === val) {
-          delete state.itemStatuses[num];
-        } else {
-          state.itemStatuses[num] = val;
-        }
+        var k = statusBtn.getAttribute('data-status-btn'), val = statusBtn.getAttribute('data-val');
+        if (state.itemStatuses[k] === val) delete state.itemStatuses[k]; else state.itemStatuses[k] = val;
         saveState();
-        render();
+        var sub = findSubByItem(k);
+        if (sub) rerenderSub(sub); else render();
         return;
       }
 
-      // Select all compliant
       var selAll = target.closest('[data-select-all]');
       if (selAll && !state.readonlyMode) {
         e.stopPropagation();
-        var subNum = selAll.getAttribute('data-select-all');
-        var sub = findSubsection(subNum);
-        if (sub) {
-          var allC = sub.items.every(function (it) { return state.itemStatuses[it.key] === 'compliant'; });
-          sub.items.forEach(function (it) {
-            if (allC) delete state.itemStatuses[it.key];
-            else state.itemStatuses[it.key] = 'compliant';
-          });
-          saveState();
-          render();
-        }
+        var s1 = findSubsection(selAll.getAttribute('data-select-all'));
+        if (s1) { bulkApply(s1.items); saveState(); rerenderSub(s1); }
         return;
       }
 
-      // Select all compliant for an entire section
       var selAllSec = target.closest('[data-select-all-section]');
       if (selAllSec && !state.readonlyMode) {
         e.stopPropagation();
-        var secNum2 = selAllSec.getAttribute('data-select-all-section');
-        var sec2 = null;
-        for (var si = 0; si < CHECKLIST_DATA.length; si++) {
-          if (CHECKLIST_DATA[si].num === secNum2) { sec2 = CHECKLIST_DATA[si]; break; }
-        }
-        if (sec2) {
-          var secItems2 = [];
-          sec2.subsections.forEach(function (ss) { secItems2 = secItems2.concat(ss.items); });
-          var allC2 = secItems2.length > 0 && secItems2.every(function (it) { return state.itemStatuses[it.key] === 'compliant'; });
-          secItems2.forEach(function (it) {
-            if (allC2) delete state.itemStatuses[it.key];
-            else state.itemStatuses[it.key] = 'compliant';
-          });
-          saveState();
-          render();
-        }
+        var skey = selAllSec.getAttribute('data-select-all-section');
+        CHECKLIST_DATA.forEach(function (sec) { if (sec.key === skey) bulkApply(sectionItems(sec)); });
+        saveState(); render();
         return;
       }
 
-      // Comment toggle
       var cmtBtn = target.closest('[data-comment-toggle]');
       if (cmtBtn) {
         var cnum = cmtBtn.getAttribute('data-comment-toggle');
         state.commentVisible[cnum] = !state.commentVisible[cnum];
         var area = document.querySelector('[data-comment-area="' + cnum + '"]');
-        if (area) {
-          area.classList.toggle('visible');
-          if (area.classList.contains('visible')) {
-            var ta = area.querySelector('textarea');
-            if (ta) ta.focus();
-          }
-        }
+        if (area) { area.classList.toggle('visible'); if (area.classList.contains('visible')) { var ta = area.querySelector('textarea'); if (ta) ta.focus(); } }
         return;
       }
 
-      // Section toggle
+      var detBtn = target.closest('[data-details-toggle]');
+      if (detBtn) {
+        var dk = detBtn.getAttribute('data-details-toggle');
+        state.detailsVisible[dk] = !state.detailsVisible[dk];
+        var darea = document.querySelector('[data-details-area="' + dk + '"]');
+        if (darea) darea.classList.toggle('visible', !!state.detailsVisible[dk]);
+        detBtn.classList.toggle('on', !!state.detailsVisible[dk]);
+        scheduleSave();
+        return;
+      }
+
       var secToggle = target.closest('[data-section-toggle]');
       if (secToggle) {
         var sn = secToggle.getAttribute('data-section-toggle');
@@ -840,46 +689,33 @@
         return;
       }
 
-      // Subsection toggle
       var subToggle = target.closest('[data-subsection-toggle]');
-      if (subToggle && !target.closest('[data-select-all]')) {
-        var ssn = subToggle.getAttribute('data-subsection-toggle');
-        state.collapsedSubsections[ssn] = !state.collapsedSubsections[ssn];
-        var sblock = subToggle.closest('.subsection-block');
-        if (sblock) sblock.classList.toggle('collapsed');
+      if (subToggle) {
+        var ssk = subToggle.getAttribute('data-subsection-toggle');
+        state.collapsedSubsections[ssk] = !state.collapsedSubsections[ssk];
+        var s2 = findSubsection(ssk);
+        if (s2) rerenderSub(s2);
         scheduleSave();
         return;
       }
 
-      // Section tab
       var tab = target.closest('.section-tab');
       if (tab) {
         var sNum = tab.getAttribute('data-section');
-        state.collapsedSections[sNum] = false;
+        state.collapsedSections[state.activeChecklist + ':' + sNum] = false;
         render();
-        setTimeout(function () {
-          var el = document.getElementById('section-' + sNum);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 50);
+        setTimeout(function () { var el = document.getElementById('section-' + sNum); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
         return;
       }
 
-      // Filter buttons
       var filterBtn = target.closest('.filter-btn');
-      if (filterBtn) {
-        state.filter = filterBtn.getAttribute('data-filter');
-        scheduleSave();
-        render();
-        return;
-      }
+      if (filterBtn) { state.filter = filterBtn.getAttribute('data-filter'); scheduleSave(); render(); return; }
 
-      // Report header: field hints, global hints, segmented choice
       var hintBtn = target.closest('[data-info-hint]');
       if (hintBtn) { var fg = hintBtn.closest('.field-group'); if (fg) fg.classList.toggle('hint-open'); return; }
       if (target.closest('#info-hints-toggle')) {
         state.showHints = !state.showHints;
-        var eix = document.getElementById('elevator-info');
-        if (eix) eix.classList.toggle('show-hints', !!state.showHints);
+        var eix = document.getElementById('elevator-info'); if (eix) eix.classList.toggle('show-hints', !!state.showHints);
         target.closest('#info-hints-toggle').classList.toggle('on', !!state.showHints);
         scheduleSave();
         return;
@@ -895,91 +731,39 @@
         return;
       }
 
-      // Elevator info toggle
       if (target.closest('#elevator-info-toggle')) {
         state.elevatorInfoCollapsed = !state.elevatorInfoCollapsed;
-        var ei = document.getElementById('elevator-info');
-        if (ei) ei.classList.toggle('collapsed');
+        var ei = document.getElementById('elevator-info'); if (ei) ei.classList.toggle('collapsed');
         scheduleSave();
         return;
       }
 
-      // Print
-      if (target.closest('#btn-print')) {
-        refreshPrintForm();
-        window.print();
-        return;
-      }
-
-      // Save
-      if (target.closest('#btn-save')) {
-        openSaveModal();
-        return;
-      }
-
-      // History
-      if (target.closest('#btn-history')) {
-        renderHistoryList();
-        document.getElementById('history-modal').classList.add('active');
-        return;
-      }
-
-      // New inspection
+      if (target.closest('#btn-print')) { render(); printing = true; window.print(); printing = false; return; }
+      if (target.closest('#btn-save')) { openSaveModal(); return; }
+      if (target.closest('#btn-history')) { renderHistoryList(); document.getElementById('history-modal').classList.add('active'); return; }
       if (target.closest('#btn-new')) {
-        showConfirm(t('confirmNew'), function () {
-          autoSaveToHistory();
-          resetState();
-          render();
-          showToast(t('newInspection'));
-        });
+        showConfirm(t('confirmNew'), function () { autoSaveToHistory(); resetState(); render(); showToast(t('newInspection')); });
         return;
       }
-
-      // Exit readonly
       if (target.closest('#btn-exit-readonly')) {
-        state.readonlyMode = false;
-        loadState();
-        render();
+        state.readonlyMode = false; loadState(); setActiveChecklist(state.activeChecklist); render();
         return;
       }
-
     });
 
-    // Modal events (delegated on #modals container so they survive re-renders)
     var modals = document.getElementById('modals');
     modals.addEventListener('click', function (e) {
       var target = e.target;
-
-      // Close modal
       var closeModal = target.closest('[data-close-modal]');
-      if (closeModal) {
-        var mid = closeModal.getAttribute('data-close-modal');
-        document.getElementById(mid).classList.remove('active');
-        return;
-      }
-
-      // Modal overlay click
-      if (target.classList.contains('modal-overlay')) {
-        target.classList.remove('active');
-        return;
-      }
-
-      // Confirm yes
+      if (closeModal) { document.getElementById(closeModal.getAttribute('data-close-modal')).classList.remove('active'); return; }
+      if (target.classList.contains('modal-overlay')) { target.classList.remove('active'); return; }
       if (target.closest('#confirm-yes')) {
         document.getElementById('confirm-modal').classList.remove('active');
         if (confirmCallback) confirmCallback();
         confirmCallback = null;
         return;
       }
-
-      // Confirm no
-      if (target.closest('#confirm-no')) {
-        document.getElementById('confirm-modal').classList.remove('active');
-        confirmCallback = null;
-        return;
-      }
-
-      // Save confirm
+      if (target.closest('#confirm-no')) { document.getElementById('confirm-modal').classList.remove('active'); confirmCallback = null; return; }
       if (target.closest('#save-confirm-btn')) {
         var nameInput = document.getElementById('save-name-input');
         var name = nameInput ? nameInput.value.trim() : '';
@@ -989,142 +773,94 @@
         showToast(t('saved'));
         return;
       }
-
-      // History load
       var loadBtn = target.closest('[data-load-history]');
-      if (loadBtn) {
-        loadHistoryEntry(parseInt(loadBtn.getAttribute('data-load-history')));
-        return;
-      }
-
-      // History delete
+      if (loadBtn) { loadHistoryEntry(parseInt(loadBtn.getAttribute('data-load-history'), 10)); return; }
       var delBtn = target.closest('[data-delete-history]');
       if (delBtn) {
-        var idx = parseInt(delBtn.getAttribute('data-delete-history'));
-        showConfirm(t('confirmDelete'), function () {
-          deleteHistoryEntry(idx);
-        });
-        return;
+        var idx = parseInt(delBtn.getAttribute('data-delete-history'), 10);
+        showConfirm(t('confirmDelete'), function () { deleteHistoryEntry(idx); });
       }
     });
 
-    // Input events (delegated)
     app.addEventListener('input', function (e) {
       var target = e.target;
-
-      // Search
       if (target.id === 'search-input') {
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(function () {
           state.searchQuery = target.value.trim();
           scheduleSave();
-          // Re-render just the content
           var mainEl = document.getElementById('main-content');
-          if (mainEl) {
-            mainEl.outerHTML = buildMainContentHtml();
-          }
-          // Update filter counts
-          updateHeaderStats();
+          if (mainEl) mainEl.outerHTML = buildMainContentHtml();
+          refreshCounters();
         }, 300);
         return;
       }
-
-      // Comment input
       if (target.hasAttribute('data-comment-input') && !state.readonlyMode) {
         var cnum = target.getAttribute('data-comment-input');
         state.itemComments[cnum] = target.value;
+        var pc = target.parentNode.querySelector('.print-comment'); if (pc) pc.textContent = target.value;
         var cbtn = document.querySelector('[data-comment-toggle="' + cnum + '"]');
         if (cbtn) cbtn.classList.toggle('has-comment', !!target.value);
         scheduleSave();
         return;
       }
-
-      // Elevator info
       if (target.dataset && target.dataset.info) {
         state.elevatorInfo[target.dataset.info] = target.value;
         var ic = document.getElementById('info-count'); if (ic) ic.textContent = infoFilledCount();
         scheduleSave();
       }
     });
-
-    // Language change
-    app.addEventListener('change', function (e) {
-      if (e.target.id === 'lang-select') {
-        state.lang = e.target.value === 'uz' ? 'uz' : 'ru';
-        applyLang();
-        scheduleSave();
-        render();
-        refreshUiPanel();
-      }
-    });
   }
 
-  function updateHeaderStats() {
-    var stats = getOverallStats();
-    var pct = stats.total > 0 ? Math.round((stats.compliant / stats.total) * 100) : 0;
-    var fill = document.querySelector('.progress-bar-fill');
-    if (fill) fill.style.width = pct + '%';
-    var ps = document.querySelector('.progress-stats');
-    if (ps) {
-      ps.innerHTML = '<span class="stat-compliant">' + stats.compliant + '/' + stats.total + ' ' + t('compliant') + '</span>' +
-        '<span class="stat-noncompliant">' + stats.noncompliant + ' ' + t('noncompliantShort') + '</span>' +
-        '<span class="stat-unchecked">' + stats.unchecked + ' ' + t('uncheckedShort') + '</span>';
-    }
-  }
-
-  // ===================== SUBSECTION FINDER =====================
-  function findSubsection(num) {
-    for (var i = 0; i < CHECKLIST_DATA.length; i++) {
-      for (var j = 0; j < CHECKLIST_DATA[i].subsections.length; j++) {
-        if (CHECKLIST_DATA[i].subsections[j].num === num) return CHECKLIST_DATA[i].subsections[j];
-      }
-    }
-    return null;
-  }
-
-  // ===================== CONFIRM =====================
   function showConfirm(msg, cb) {
     confirmCallback = cb;
     document.getElementById('confirm-message').textContent = msg;
     document.getElementById('confirm-modal').classList.add('active');
   }
 
-  // ===================== SAVE/HISTORY =====================
+  // ===================== SAVE / HISTORY =====================
+  function defaultName() {
+    var info = state.elevatorInfo;
+    var date = info.inspectionDate || new Date().toISOString().split('T')[0];
+    return [ACTIVE.name, info.address, info.serialNumber || info.regNumber, date].filter(Boolean).join(' - ');
+  }
   function openSaveModal() {
     document.getElementById('save-modal').classList.add('active');
     var ni = document.getElementById('save-name-input');
-    var addr = state.elevatorInfo.address || '';
-    var serial = state.elevatorInfo.serialNumber || '';
-    var date = state.elevatorInfo.inspectionDate || new Date().toISOString().split('T')[0];
-    ni.value = [addr, serial, date].filter(Boolean).join(' - ');
+    ni.value = defaultName();
     setTimeout(function () { ni.focus(); }, 100);
   }
-
+  // A history entry keeps only the active department's answers.
   function saveCurrentToHistory(name) {
+    var keys = {};
+    getAllItems().forEach(function (it) { keys[it.key] = 1; });
+    function pick(obj) { var o = {}; Object.keys(obj).forEach(function (k) { if (keys[k] && obj[k]) o[k] = obj[k]; }); return o; }
     var history = getHistory();
     history.unshift({
       name: name,
+      checklist: state.activeChecklist,
       date: new Date().toISOString().split('T')[0],
       elevatorInfo: JSON.parse(JSON.stringify(state.elevatorInfo)),
-      itemStatuses: JSON.parse(JSON.stringify(state.itemStatuses)),
-      itemComments: JSON.parse(JSON.stringify(state.itemComments))
+      itemStatuses: pick(state.itemStatuses),
+      itemComments: pick(state.itemComments)
     });
     setHistory(history);
   }
-
   function autoSaveToHistory() {
-    var allItems = getAllItems();
-    if (!allItems.some(function (i) { return state.itemStatuses[i.key]; })) return;
-    var addr = state.elevatorInfo.address || '';
-    var serial = state.elevatorInfo.serialNumber || '';
-    var date = state.elevatorInfo.inspectionDate || new Date().toISOString().split('T')[0];
-    saveCurrentToHistory([addr, serial, date].filter(Boolean).join(' - ') || 'Auto-save');
+    CHECKLISTS.forEach(function (cl) {
+      if (itemsOf(cl).some(function (i) { return state.itemStatuses[i.key] || state.itemComments[i.key]; })) {
+        var prev = state.activeChecklist;
+        setActiveChecklist(cl.id);
+        saveCurrentToHistory(defaultName());
+        setActiveChecklist(prev);
+      }
+    });
   }
-
   function loadHistoryEntry(idx) {
     var history = getHistory();
     if (idx >= history.length) return;
     var entry = history[idx];
+    saveState();
     state.readonlyMode = true;
     state.itemStatuses = entry.itemStatuses || {};
     state.itemComments = entry.itemComments || {};
@@ -1132,12 +868,12 @@
     state.commentVisible = {};
     state.collapsedSections = {};
     state.collapsedSubsections = {};
+    setActiveChecklist(entry.checklist || CHECKLISTS[0].id);
     document.getElementById('history-modal').classList.remove('active');
     render();
     window.scrollTo(0, 0);
     showToast(t('loaded'));
   }
-
   function deleteHistoryEntry(idx) {
     var history = getHistory();
     history.splice(idx, 1);
@@ -1145,62 +881,45 @@
     renderHistoryList();
     showToast(t('deleted'));
   }
-
   function renderHistoryList() {
     var container = document.getElementById('history-list-container');
     var history = getHistory();
-    if (history.length === 0) {
-      container.innerHTML = '<div class="empty-history">' + t('emptyHistory') + '</div>';
-      return;
-    }
+    if (!history.length) { container.innerHTML = '<div class="empty-history">' + t('emptyHistory') + '</div>'; return; }
     var html = '<div class="history-list">';
     history.forEach(function (entry, idx) {
-      var allItems = getAllItems();
-      var c = 0, nc = 0;
-      allItems.forEach(function (it) {
-        var s = entry.itemStatuses[it.key];
-        if (s === 'compliant') c++;
-        else if (s === 'noncompliant') nc++;
-      });
-      var total = allItems.length;
-      var pct = total > 0 ? Math.round((c / total) * 100) : 0;
+      var cl = findChecklist(entry.checklist) || CHECKLISTS[0];
+      var st = getStats(itemsOf(cl), entry.itemStatuses || {});
       html += '<div class="history-item"><div class="history-info">' +
         '<h3>' + escapeHtml(entry.name || '') + '</h3>' +
-        '<p>' + (entry.date || '') + ' | ' + (entry.elevatorInfo.serialNumber || '') + ' | ' + t('passRate') + ': ' + pct + '% (' + c + '/' + total + ')</p>' +
+        '<p><span class="hist-dept">' + escapeHtml(cl.name) + '</span> ' + (entry.date || '') + ' | ' +
+          st.compliant + ' ' + t('compliantShort') + ', ' + st.noncompliant + ' ' + t('noncompliantShort') + ', ' + st.na + ' ' + t('naShort') +
+          ' | ' + st.done + '/' + st.total + '</p>' +
         '</div><div class="history-actions">' +
         '<button class="btn-load" data-load-history="' + idx + '">' + t('load') + '</button>' +
         '<button class="btn-delete" data-delete-history="' + idx + '">' + t('delete') + '</button>' +
         '</div></div>';
     });
-    html += '</div>';
-    container.innerHTML = html;
+    container.innerHTML = html + '</div>';
   }
-
   function resetState() {
     state.itemStatuses = {};
     state.itemComments = {};
     state.commentVisible = {};
-    state.elevatorInfo = {};
+    state.detailsVisible = {};
+    state.elevatorInfo = { inspectionDate: new Date().toISOString().split('T')[0] };
     state.collapsedSections = {};
     state.collapsedSubsections = {};
     state.filter = 'all';
     state.searchQuery = '';
     state.readonlyMode = false;
     state.scrollPosition = 0;
+    setActiveChecklist(state.activeChecklist);
     saveState();
   }
 
-
   // ===================== UI SIZE / TABLET CONTROLS =====================
-  var UI_KEY = 'elevator_checklist_ui';
   var uiPrefs = { scale: 1, stickyHeader: true };
-  var UI_TXT = {
-    ru: { title: 'Размер интерфейса', reset: 'Сброс', pinOff: 'Шапка не закреплена', pinOn: 'Шапка закреплена' },
-    uz: { title: 'Интерфейс ўлчами', reset: 'Қайта', pinOff: 'Сарлавҳа маҳкамланмаган', pinOn: 'Сарлавҳа маҳкамланган' },
-    en: { title: 'Interface size', reset: 'Reset', pinOff: 'Header not pinned', pinOn: 'Header pinned' }
-  };
-  function uiT(k) { return (UI_TXT[state.lang] || UI_TXT.ru)[k]; }
-
+  var UI_TXT = { title: 'Интерфейс ўлчами', reset: 'Қайта', pinOff: 'Сарлавҳа маҳкамланмаган', pinOn: 'Сарлавҳа маҳкамланган' };
   function loadUiPrefs() {
     try {
       var p = JSON.parse(localStorage.getItem(UI_KEY));
@@ -1208,13 +927,10 @@
       if (p && typeof p.stickyHeader === 'boolean') uiPrefs.stickyHeader = p.stickyHeader;
     } catch (e) { /* */ }
   }
-  function saveUiPrefs() {
-    try { localStorage.setItem(UI_KEY, JSON.stringify(uiPrefs)); } catch (e) { /* */ }
-  }
+  function saveUiPrefs() { try { localStorage.setItem(UI_KEY, JSON.stringify(uiPrefs)); } catch (e) { /* */ } }
   function updateStickyTop() {
     var h = document.getElementById('app-header');
-    var top = (uiPrefs.stickyHeader && h) ? h.offsetHeight : 0;
-    document.documentElement.style.setProperty('--sticky-top', top + 'px');
+    document.documentElement.style.setProperty('--sticky-top', ((uiPrefs.stickyHeader && h) ? h.offsetHeight : 0) + 'px');
   }
   function applyUiPrefs() {
     var root = document.documentElement;
@@ -1223,34 +939,26 @@
     updateStickyTop();
   }
   function setUiScale(v) {
-    v = Math.round(Math.min(1.8, Math.max(0.6, v)) * 100) / 100;
-    uiPrefs.scale = v;
-    saveUiPrefs();
-    applyUiPrefs();
-    setTimeout(updateStickyTop, 50);
-    refreshUiPanel();
+    uiPrefs.scale = Math.round(Math.min(1.8, Math.max(0.6, v)) * 100) / 100;
+    saveUiPrefs(); applyUiPrefs(); setTimeout(updateStickyTop, 50); refreshUiPanel();
   }
-
   function refreshUiPanel() {
     var p = document.getElementById('ui-panel');
     if (!p) return;
-    p.querySelector('.ui-title-text').textContent = uiT('title');
+    p.querySelector('.ui-title-text').textContent = UI_TXT.title;
     p.querySelector('.ui-val').textContent = Math.round(uiPrefs.scale * 100) + '%';
     p.querySelector('input[type=range]').value = Math.round(uiPrefs.scale * 100);
-    p.querySelector('[data-ui-reset]').textContent = uiT('reset');
+    p.querySelector('[data-ui-reset]').textContent = UI_TXT.reset;
     var tg = p.querySelector('[data-ui-pin]');
-    tg.textContent = uiPrefs.stickyHeader ? uiT('pinOn') : uiT('pinOff');
+    tg.textContent = uiPrefs.stickyHeader ? UI_TXT.pinOn : UI_TXT.pinOff;
     tg.classList.toggle('on', uiPrefs.stickyHeader);
     [].forEach.call(p.querySelectorAll('[data-ui-preset]'), function (b) {
       b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-ui-preset')) - uiPrefs.scale) < 0.001);
     });
   }
-
   function setupUiControl() {
     var fab = document.createElement('button');
-    fab.id = 'ui-fab';
-    fab.type = 'button';
-    fab.setAttribute('aria-label', 'UI size');
+    fab.id = 'ui-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'UI size');
     fab.innerHTML = 'A<span style="font-size:14px">A</span>';
     var panel = document.createElement('div');
     panel.id = 'ui-panel';
@@ -1260,20 +968,13 @@
       '<input type="range" min="60" max="180" step="5">' +
       '<button type="button" data-ui-step="0.05">+</button></div>' +
       '<div class="ui-row ui-presets">' +
-      '<button type="button" data-ui-preset="0.85">S</button>' +
-      '<button type="button" data-ui-preset="1">M</button>' +
-      '<button type="button" data-ui-preset="1.25">L</button>' +
-      '<button type="button" data-ui-preset="1.5">XL</button>' +
+      '<button type="button" data-ui-preset="0.85">S</button><button type="button" data-ui-preset="1">M</button>' +
+      '<button type="button" data-ui-preset="1.25">L</button><button type="button" data-ui-preset="1.5">XL</button>' +
       '<button type="button" data-ui-reset="1"></button></div>' +
       '<div class="ui-row"><button type="button" class="ui-toggle" data-ui-pin="1"></button></div>';
     document.body.appendChild(panel);
     document.body.appendChild(fab);
-
-    fab.addEventListener('click', function (e) {
-      e.stopPropagation();
-      panel.classList.toggle('open');
-      refreshUiPanel();
-    });
+    fab.addEventListener('click', function (e) { e.stopPropagation(); panel.classList.toggle('open'); refreshUiPanel(); });
     panel.addEventListener('click', function (e) {
       e.stopPropagation();
       var b = e.target.closest('button');
@@ -1281,17 +982,10 @@
       if (b.hasAttribute('data-ui-step')) setUiScale(uiPrefs.scale + parseFloat(b.getAttribute('data-ui-step')));
       else if (b.hasAttribute('data-ui-preset')) setUiScale(parseFloat(b.getAttribute('data-ui-preset')));
       else if (b.hasAttribute('data-ui-reset')) setUiScale(1);
-      else if (b.hasAttribute('data-ui-pin')) {
-        uiPrefs.stickyHeader = !uiPrefs.stickyHeader;
-        saveUiPrefs(); applyUiPrefs(); refreshUiPanel();
-      }
+      else if (b.hasAttribute('data-ui-pin')) { uiPrefs.stickyHeader = !uiPrefs.stickyHeader; saveUiPrefs(); applyUiPrefs(); refreshUiPanel(); }
     });
-    panel.querySelector('input[type=range]').addEventListener('input', function (e) {
-      setUiScale(parseInt(e.target.value, 10) / 100);
-    });
-    document.addEventListener('click', function (e) {
-      if (panel.classList.contains('open') && !panel.contains(e.target)) panel.classList.remove('open');
-    });
+    panel.querySelector('input[type=range]').addEventListener('input', function (e) { setUiScale(parseInt(e.target.value, 10) / 100); });
+    document.addEventListener('click', function (e) { if (panel.classList.contains('open') && !panel.contains(e.target)) panel.classList.remove('open'); });
     window.addEventListener('resize', updateStickyTop);
     window.addEventListener('orientationchange', function () { setTimeout(updateStickyTop, 200); });
     refreshUiPanel();
@@ -1303,37 +997,19 @@
   // ===================== INIT =====================
   function init() {
     loadState();
-    if (state.lang !== 'ru' && state.lang !== 'uz') state.lang = 'ru';
-    if (state.lang === 'uz' && typeof CHECKLISTS_UZ === 'undefined') state.lang = 'ru';
-    applyLang();
-    setActiveChecklist(state.activeChecklist || 'drive');
-    if (!state.elevatorInfo.inspectionDate) {
-      state.elevatorInfo.inspectionDate = new Date().toISOString().split('T')[0];
-    }
-    // Default all subsections to collapsed for performance
-    // Only subsections explicitly set to false (expanded) will be shown open
-    CHECKLIST_DATA.forEach(function (section) {
-      section.subsections.forEach(function (sub) {
-        if (state.collapsedSubsections[sub.num] === undefined) {
-          state.collapsedSubsections[sub.num] = true;
-        }
-      });
-    });
+    // Allow deep links: ?cl=davriy-electr or #davriy-electr
+    var m = (location.search + location.hash).match(/(dastlabki|davriy)-[a-z]+/);
+    if (m && findChecklist(m[0])) state.activeChecklist = m[0];
+    setActiveChecklist(state.activeChecklist);
+    if (!state.elevatorInfo.inspectionDate) state.elevatorInfo.inspectionDate = new Date().toISOString().split('T')[0];
     render();
     setupEventDelegation();
     setupUiControl();
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') saveState();
-    });
-    window.addEventListener('beforeunload', function () { saveState(); });
-    window.addEventListener('pagehide', function () { saveState(); });
+    if (state.scrollPosition) setTimeout(function () { window.scrollTo(0, state.scrollPosition); }, 0);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveState(); });
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -1,6 +1,6 @@
 {
-  "name": "Elevator Safety Inspection Checklist",
-  "short_name": "Checklist",
+  "name": "Электр лифт — чек-лист",
+  "short_name": "Электр чек-лист",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
